@@ -6,7 +6,7 @@
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slug = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70);
 const idOf = o => o.id ? (slug(o.id) || o.id) : (o.titulo && o.fecha ? String(o.fecha).slice(0, 10) + '-' + slug(o.titulo) : '');
-const plain = s => String(s || '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`>#]/g, '').trim();
+const plain = s => String(s || '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/==/g, '').replace(/[*_`>#]/g, '').trim();
 
 export async function onRequestGet({ request, params, env }) {
   const url = new URL(request.url);
