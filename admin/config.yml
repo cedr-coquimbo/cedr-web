@@ -4,9 +4,14 @@ backend:
   repo: cedr-coquimbo/cedr-web
   branch: main
 
-site_url: https://cedr-web.pages.dev
-display_url: https://cedr-web.pages.dev
+site_url: https://cedr.cl
+display_url: https://cedr.cl
 locale: es
+
+# Nombres de archivo y direcciones sin tildes ni espacios
+slug:
+  encoding: ascii
+  clean_accents: true
 
 media_folder: img/noticias
 public_folder: /img/noticias
@@ -57,11 +62,17 @@ collections:
               - { name: resumen, label: "Resumen (una o dos frases)", widget: text, hint: "Aparece en la portada y bajo el título." }
               - { name: imagen, label: "Foto principal", widget: image, required: false, hint: "Mejor horizontal. Se achica sola. Usa JPG o PNG (las fotos .heic del iPhone no se ven en la web)." }
               - { name: cuerpo, label: Texto, widget: markdown }
+              - name: galeria
+                label: "Galería (la gráfica del carrusel o más fotos)"
+                widget: image
+                multiple: true
+                required: false
+                hint: "Opcional. Puedes elegir varias imágenes de una vez (por ejemplo, todas las láminas del carrusel). Se muestran al final de la noticia, en el orden en que quedan aquí."
               - name: id
                 label: "Dirección de la noticia (opcional)"
                 widget: string
                 required: false
-                hint: "Ej.: taller-conflictividad-la-serena. Si lo dejas vacío, se arma con la fecha y el título. No la cambies después de publicar, porque los enlaces ya compartidos dejarían de funcionar."
+                hint: "Es lo que va después de cedr.cl/noticias/. Ej.: taller-conflictividad-la-serena. Si lo dejas vacío, se arma con la fecha y el título. No la cambies después de publicar, porque los enlaces ya compartidos dejarían de funcionar."
 
   - name: publicaciones
     label: Publicaciones
