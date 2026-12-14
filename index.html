@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Centro de Estudios Desarrollo Regional</title>
+<meta name="claude:search" content="Sitio web institucional de un centro de estudios regional en Chile, con observatorio de discurso y prensa, el programa comunitario Brújula Vecinal, noticias y columnas, publicaciones, historia de la corporación, boletín y contacto. Portada ilustrada con cerros, mar y un campo de flores del desierto florido en tonos vino, terracota y rosa. Parecido a la web de un observatorio ciudadano o think tank regional.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  institucional y comunitario: póster ilustrado de la región, cálido y serio
+   IDEA   el desierto florido de Coquimbo: la añañuca del logo florece sobre cerros y costa
+   PICTURE paisaje en capas: mar, faro, cerros rosa y terracota, campo de añañucas al frente
+   COLOUR manual CEDR: vino #48142b, terracota #a7462f, rosa #dc9183 sobre rosa pálido; Brújula Vecinal con su coral propio
+   TYPE   Familjen Grotesk (en lugar de Agrandir Narrow) + Montserrat, como el manual
+   LAYOUT título arriba sobre cielo, paisaje a todo el ancho; en teléfono, apilado */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1c0811);--blush:light-dark(#f3e7e3,#2a0f1c);--ink:light-dark(#2b0a19,#f3e7e3);--soft:light-dark(#6b4a55,#cdb3b9);--line:light-dark(#ead8d3,#43202f);--vino:#48142b;--vino2:#2e0b1b;--terra:#a7462f;--rosa:#dc9183;--hi:light-dark(#a7462f,#e8a08f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk",system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4vw,46px);font-weight:700}
+h3{font-size:20px;font-weight:700}
+a{color:inherit}p{margin:0 0 1em}img{max-width:100%;display:block}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(48px,6vw,92px);padding-inline:max(5vw,16px)}
+.lead{font-size:18px;color:var(--soft);max-width:62ch}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;font:600 15px Montserrat,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--rosa);outline-offset:3px}
+.b-vino{background:var(--vino);color:#fff}.b-terra{background:var(--terra);color:#fff}.b-light{background:#fff;color:var(--vino)}.b-ghost{border-color:currentColor}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<link rel="icon" href="assets/favicon.png">
+</head>
+<body>
+
+<style>
+.top{background:var(--vino2);color:#e7cfd3;font-size:13px;padding:8px max(5vw,16px)}
+.top .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.top a{text-decoration:none}.top a:hover{color:#fff}
+.soc{display:flex;gap:14px}.soc svg{width:18px;height:18px;fill:currentColor;vertical-align:-4px}
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 93%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo img{height:52px;width:auto}
+.logo b{font:700 26px/1 "Familjen Grotesk",sans-serif;color:var(--ink);letter-spacing:-.01em;display:block}
+.logo small{display:block;font-size:11px;font-weight:600;color:var(--soft);line-height:1.3;margin-top:3px;max-width:24ch}
+.menu{display:flex;align-items:center;gap:2px;list-style:none;margin:0;padding:0}
+.menu>li{position:relative}
+.menu>li>a,.menu>li>button{display:block;padding:10px 12px;border-radius:8px;text-decoration:none;font:600 15px Montserrat,sans-serif;color:var(--ink);background:none;border:0;cursor:pointer}
+.menu>li>a:hover,.menu>li>button:hover{background:var(--blush)}
+.sub{position:absolute;top:100%;left:0;min-width:240px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;list-style:none;margin:6px 0 0;box-shadow:0 12px 30px rgba(72,20,43,.14);display:none}
+.has:hover .sub,.has:focus-within .sub{display:block}
+.sub a{display:block;padding:9px 12px;border-radius:8px;text-decoration:none;font-size:15px}.sub a:hover{background:var(--blush)}
+.menu .cta{background:var(--vino);color:#fff}
+.burger{display:none;width:46px;height:46px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);cursor:pointer}
+@media(max-width:980px){.burger{display:block}.menu{display:none;position:absolute;left:0;right:0;top:72px;flex-direction:column;align-items:stretch;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px) 16px}.menu.open{display:flex}.sub{position:static;display:block;box-shadow:none;border:0;padding:0 0 0 12px;margin:0}.logo small{display:none}}
+</style>
+<div class="top"><div class="wrap">
+  <span>Región de Coquimbo · <a href="#contacto" class="js-mail">contacto@cedr.cl</a></span>
+  <div class="soc" aria-label="Redes sociales">
+    <a href="#" aria-label="Instagram" data-red="instagram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2c-2.7 0-3 0-4.1.1C4.3 2.3 2.3 4.3 2.1 7.9 2 9 2 9.3 2 12s0 3 .1 4.1c.2 3.6 2.2 5.6 5.8 5.8 1.1.1 1.4.1 4.1.1s3 0 4.1-.1c3.6-.2 5.6-2.2 5.8-5.8.1-1.1.1-1.4.1-4.1s0-3-.1-4.1c-.2-3.6-2.2-5.6-5.8-5.8C15 2 14.7 2 12 2zm0 1.8c2.7 0 3 0 4 .1 2.7.1 4 1.4 4.1 4.1.1 1 .1 1.3.1 4s0 3-.1 4c-.1 2.7-1.4 4-4.1 4.1-1 .1-1.3.1-4 .1s-3 0-4-.1c-2.7-.1-4-1.4-4.1-4.1-.1-1-.1-1.3-.1-4s0-3 .1-4C3.9 5.3 5.2 4 7.9 3.9c1-.1 1.4-.1 4.1-.1z"/></svg></a>
+    <a href="#" aria-label="Facebook" data-red="facebook" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.3c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2H7.5v3.3h2.8V22H14v-10.2h2.8l.4-3.3H14z"/></svg></a>
+    <a href="#" aria-label="X" data-red="x" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg></a>
+  </div>
+</div></div>
+
+<nav class="nav" aria-label="Principal"><div class="wrap">
+  <a class="logo" href="#inicio"><img src="assets/flor.png" alt="" width="25" height="52"><span><b>CEDR</b><small>Centro de Estudios · Desarrollo Regional</small></span></a>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="5" width="18" height="2" rx="1"/><rect x="3" y="11" width="18" height="2" rx="1"/><rect x="3" y="17" width="18" height="2" rx="1"/></svg></button>
+  <ul class="menu" id="menu">
+    <li class="has"><button aria-haspopup="true">Observatorio ▾</button>
+      <ul class="sub"><li><a href="#observatorio">Discurso y prensa</a></li><li><a href="#observatorio">Autoridades regionales</a></li><li><a href="#observatorio">Metodología ACD</a></li></ul></li>
+    <li><a href="#brujula">Brújula Vecinal</a></li>
+    <li><a href="noticias.html">Noticias</a></li>
+    <li><a href="#publicaciones">Publicaciones</a></li>
+    <li><a href="#nosotros">Nosotros</a></li>
+    <li><a class="cta" href="#contacto">Contacto</a></li>
+  </ul>
+</div></nav>
+
+<style>
+.hero{background:linear-gradient(180deg,light-dark(#f6ece8,#2a0f1c) 0%,light-dark(#f1d9d1,#4a1a2c) 100%);display:grid;overflow:hidden}
+.hero .txt{padding:clamp(40px,6vw,84px) max(5vw,16px) 0;width:100%}
+.hero h1{font-size:clamp(40px,6.2vw,76px);font-weight:700;max-width:13ch;color:light-dark(#48142b,#fff)}
+.hero p{font-size:clamp(17px,1.5vw,20px);max-width:52ch;margin:20px 0 26px;color:var(--soft)}
+.hero .acts{display:flex;gap:12px;flex-wrap:wrap}
+.hero .b-ghost{color:light-dark(#48142b,#fff)}
+.scene{height:clamp(240px,34vw,450px);margin-top:clamp(-130px,-6vw,-20px);position:relative}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{to{transform:rotate(3deg)}}
+@media(max-width:700px){.scene{margin-top:20px}}
+</style>
+<header class="hero" id="inicio">
+  <div class="txt wrap">
+    <h1 id="s-titulo">Pensar la región desde sus territorios</h1>
+    <p id="s-texto">Investigamos, formamos y producimos datos sobre la Región de Coquimbo para que comunidades, organizaciones y ciudadanía decidan con más información y más fuerza.</p>
+    <div class="acts"><a class="btn b-vino" href="#observatorio">Ver el Observatorio</a><a class="btn b-ghost" href="#brujula">Conocer Brújula Vecinal</a></div>
+  </div>
+  <div class="scene" aria-hidden="true">
+    <svg viewBox="0 0 1440 450" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="g-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecc9bf"/><stop offset="1" stop-color="#e2b3a7"/></linearGradient>
+        <linearGradient id="g-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3a294"/><stop offset="1" stop-color="#d1837a"/></linearGradient>
+        <linearGradient id="g-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8563d"/><stop offset="1" stop-color="#94402c"/></linearGradient>
+        <linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a2840"/><stop offset="1" stop-color="#48142b"/></linearGradient>
+        <g id="fl"><path d="M0 0 C-2 -20 -1 -40 0 -56" stroke="#6f2a1d" stroke-width="2.4" fill="none"/><g transform="translate(0 -60)" fill="#d9503f"><ellipse cx="0" cy="-8" rx="3.4" ry="9"/><ellipse cx="0" cy="-8" rx="3.4" ry="9" transform="rotate(60)"/><ellipse cx="0" cy="-8" rx="3.4" ry="9" transform="rotate(120)"/><ellipse cx="0" cy="-8" rx="3.4" ry="9" transform="rotate(180)"/><ellipse cx="0" cy="-8" rx="3.4" ry="9" transform="rotate(240)"/><ellipse cx="0" cy="-8" rx="3.4" ry="9" transform="rotate(300)"/><circle r="2.4" fill="#ffe2c4"/></g></g>
+      </defs>
+      <circle cx="1170" cy="118" r="52" fill="#fbd9b8"/>
+      <path d="M560 300 L700 150 L760 190 L860 92 L940 160 L1030 72 L1120 150 L1200 102 L1300 170 L1380 112 L1440 150 L1440 450 L560 450Z" fill="url(#g-far)"/>
+      <path d="M842 106 L860 92 L882 114 L866 120Z M1012 88 L1030 72 L1050 94 L1032 98Z M1186 114 L1200 102 L1216 120 L1200 124Z M1366 124 L1380 112 L1396 128 L1380 132Z" fill="#fff"/>
+      <path d="M380 340 C480 300 560 230 660 230 C740 230 780 270 860 250 C940 230 980 190 1060 200 C1150 210 1200 260 1290 250 C1360 242 1400 220 1440 226 L1440 450 L380 450Z" fill="url(#g-mid)"/>
+      <path d="M1040 200 c0-14 10-22 22-22s22 8 22 22z" fill="#fbf3ef"/><rect x="1058" y="186" width="8" height="10" fill="#48142b"/><path d="M1098 206 c0-10 7-16 16-16s16 6 16 16z" fill="#fbf3ef"/>
+      <path d="M250 392 C360 350 430 300 520 300 C610 300 650 340 730 335 C820 330 880 290 980 296 C1090 302 1150 350 1260 345 C1340 341 1400 320 1440 322 L1440 450 L250 450Z" fill="url(#g-near)"/>
+      <path d="M0 362 L340 362 C320 382 300 412 296 450 L0 450Z" fill="url(#g-sea)"/>
+      <g stroke="#dc9183" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"><path d="M30 386 q16-8 32 0 t32 0"/><path d="M150 406 q16-8 32 0 t32 0"/><path d="M60 428 q16-8 32 0 t32 0"/><path d="M220 378 q14-7 28 0 t28 0"/></g>
+      <path d="M286 362 L340 362 C322 380 306 406 300 450 L268 450 C270 412 278 386 286 362Z" fill="#f0d6c4"/>
+      <g transform="translate(318 302)"><rect x="-9" y="10" width="18" height="52" fill="#fbf7f3"/><rect x="-9" y="10" width="7" height="52" fill="#e6d8d2"/><rect x="-12" y="0" width="24" height="12" fill="#48142b"/><path d="M-12 0 L0 -12 L12 0Z" fill="#2e0b1b"/><rect x="-4" y="3" width="8" height="6" fill="#fbd9b8"/><path d="M12 6 L80 -10 L80 18Z" fill="#fbd9b8" opacity=".35"/></g>
+      <path d="M330 450 C420 410 520 398 640 404 C780 410 860 392 980 396 C1120 400 1240 416 1440 404 L1440 450Z" fill="#7a3324"/>
+      <g id="field"></g>
+    </svg>
+  </div>
+</header>
+
+<style>
+.stats{background:var(--vino);color:#fff}
+.stats .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:28px}
+.stat b{display:block;font:700 clamp(42px,5vw,60px)/1 "Familjen Grotesk",sans-serif;color:var(--rosa)}
+.stat span{display:block;margin-top:10px;color:#ecd5d9;font-size:15px;max-width:26ch}
+</style>
+<section class="stats band" aria-label="Cifras"><div class="wrap" id="s-cifras">
+  <div class="stat"><b>15</b><span>comunas de la Región de Coquimbo en nuestro foco de estudio</span></div>
+  <div class="stat"><b>9</b><span>pasos en el recorrido formativo de Brújula Vecinal</span></div>
+  <div class="stat"><b>23</b><span>apariciones de autoridades en prensa analizadas (junio a agosto de 2026)</span></div>
+  <div class="stat"><b>2019</b><span>año de constitución como corporación sin fines de lucro</span></div>
+</div></section>
+
+<style>
+.lines .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end;margin-bottom:36px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tile{background:var(--blush);border-radius:18px;padding:26px;display:grid;gap:10px;align-content:start}
+.tile svg{width:46px;height:46px}
+.tile p{color:var(--soft);margin:0;font-size:15px}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.lines .head{grid-template-columns:1fr}}
+@media(max-width:600px){.tiles{grid-template-columns:1fr}}
+</style>
+<section class="band lines" id="lineas"><div class="wrap">
+  <div class="head"><h2>Seis líneas de trabajo para la región</h2><p class="lead" style="margin:0">Unimos investigación aplicada, análisis del discurso público y educación popular. Todo lo que producimos vuelve a las comunidades.</p></div>
+  <div class="tiles">
+    <article class="tile"><svg viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="30" rx="5" fill="#48142b"/><rect x="10" y="15" width="18" height="3" rx="1.5" fill="#fff"/><rect x="10" y="22" width="26" height="3" rx="1.5" fill="#dc9183"/><rect x="10" y="29" width="14" height="3" rx="1.5" fill="#dc9183"/><path d="M18 38l-4 6h20l-4-6z" fill="#a7462f"/></svg><h3>Observatorio de prensa</h3><p>Seguimiento de las apariciones de autoridades regionales en medios: quién habla, de qué y con qué tono.</p></article>
+    <article class="tile"><svg viewBox="0 0 48 48"><path d="M6 12c6-4 12-4 18 0v28c-6-4-12-4-18 0z" fill="#48142b"/><path d="M42 12c-6-4-12-4-18 0v28c6-4 12-4 18 0z" fill="#dc9183"/><path d="M30 20h7M30 26h7" stroke="#48142b" stroke-width="2.5" stroke-linecap="round"/></svg><h3>Análisis crítico del discurso</h3><p>Leemos cómo se justifican las decisiones públicas con los marcos de Van Dijk, Fairclough y Van Leeuwen.</p></article>
+    <article class="tile"><svg viewBox="0 0 48 48"><circle cx="16" cy="18" r="7" fill="#a7462f"/><circle cx="32" cy="18" r="7" fill="#48142b"/><path d="M4 40c0-8 5-13 12-13s12 5 12 13z" fill="#a7462f"/><path d="M20 40c0-8 5-13 12-13s12 5 12 13z" fill="#48142b"/></svg><h3>Formación comunitaria</h3><p>Brújula Vecinal: una escuela breve y práctica para dirigentes y organizaciones sociales.</p></article>
+    <article class="tile"><svg viewBox="0 0 48 48"><path d="M8 38 L18 26 L26 32 L40 14" stroke="#48142b" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="14" r="5" fill="#a7462f"/><path d="M6 42h36" stroke="#dc9183" stroke-width="3" stroke-linecap="round"/></svg><h3>Investigación-acción participativa</h3><p>Diagnósticos hechos por y con la comunidad: datos, testimonios y mapas que sostienen sus demandas.</p></article>
+    <article class="tile"><svg viewBox="0 0 48 48"><ellipse cx="24" cy="12" rx="16" ry="6" fill="#48142b"/><path d="M8 12v12c0 3.3 7.2 6 16 6s16-2.7 16-6V12" fill="#dc9183"/><path d="M8 24v12c0 3.3 7.2 6 16 6s16-2.7 16-6V24" fill="#a7462f"/></svg><h3>Datos abiertos</h3><p>Publicamos registros, fichas y metodología para que cualquiera pueda revisar, reutilizar y discutir.</p></article>
+    <article class="tile"><svg viewBox="0 0 48 48"><rect x="8" y="20" width="32" height="20" rx="3" fill="#48142b"/><path d="M4 22L24 8l20 14z" fill="#a7462f"/><rect x="14" y="26" width="5" height="10" fill="#fff"/><rect x="22" y="26" width="5" height="10" fill="#fff"/><rect x="30" y="26" width="5" height="10" fill="#fff"/></svg><h3>Incidencia y políticas públicas</h3><p>Llevamos la evidencia a los espacios donde se decide: municipios, Gobierno Regional y Consejo Regional.</p></article>
+  </div>
+</div></section>
+
+<style>
+.call{padding-inline:max(5vw,16px);padding-bottom:clamp(48px,6vw,84px)}
+.call .wrap{background:var(--terra);color:#fff;border-radius:22px;padding:clamp(24px,4vw,40px);display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.call h3{font-size:clamp(22px,2.4vw,28px)}
+.call p{margin:8px 0 0;max-width:60ch;color:#fbe7e1}
+</style>
+
+<style>
+.obs{background:var(--vino);color:#f3e7e3}
+.obs .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,4vw,56px);align-items:start}
+.obs h2{color:#fff}.obs .lead{color:#e3c9ce}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px;padding:0;list-style:none}
+.chips li{border:1px solid #7a3a52;border-radius:999px;padding:6px 14px;font-size:14px}
+.ficha{background:#fff;color:#2b0a19;border-radius:18px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.ficha header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #ead8d3;padding-bottom:14px;margin-bottom:14px}
+.ficha header b{font:700 19px "Familjen Grotesk",sans-serif}
+.ficha header span{font-size:13px;color:#6b4a55}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;padding:7px 0;font-size:14px;border-bottom:1px dashed #efe1dd}
+.row:last-of-type{border-bottom:0}.row dt{color:#6b4a55}.row dd{margin:0}
+.tone{display:flex;align-items:center;gap:10px}
+.meter{flex:1;height:8px;border-radius:9px;background:#f1e3df;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#a7462f,#dc9183)}
+.tag{display:inline-block;background:#f6e9e5;color:#48142b;border-radius:7px;padding:2px 9px;font-size:13px;font-weight:600;margin:2px 4px 2px 0}
+.note{font-size:13px;color:#6b4a55;margin:12px 0 0}
+.auth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:40px}
+.person{background:#5a1f38;border-radius:16px;padding:18px;display:flex;gap:14px;align-items:center}
+.av{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 18px "Familjen Grotesk",sans-serif;color:#2b0a19}
+.person b{display:block;color:#fff;line-height:1.2}.person span{font-size:13px;color:#e0c3c9}
+@media(max-width:900px){.obs .grid{grid-template-columns:1fr}.auth{grid-template-columns:1fr}}
+@media(max-width:520px){.row{grid-template-columns:1fr;gap:2px}}
+</style>
+<section class="band obs" id="observatorio"><div class="wrap">
+  <div class="grid">
+    <div>
+      <h2>Observatorio de Discurso y Prensa</h2>
+      <p class="lead" style="margin-top:16px">Registramos cada aparición pública de las autoridades de la región y la analizamos en dos niveles: la cobertura (medio, alcance, tono) y el discurso (cómo se legitima lo que se dice y se hace).</p>
+      <p style="color:#e3c9ce" id="s-corte">El primer corte reúne 23 apariciones entre junio y agosto de 2026, en torno a dos ejes:</p>
+      <ul class="chips" id="s-ejes"><li>Sistema frontal de julio de 2026</li><li>Megarreforma tributaria</li><li>Compensaciones municipales</li><li>Seguridad escolar</li><li>Fondos de reconstrucción</li></ul>
+      <a class="btn b-light" href="#contacto">Solicitar acceso a los datos</a>
+    </div>
+    <article class="ficha" aria-label="Ejemplo de ficha de análisis">
+      <header><b>Ficha de aparición en prensa</b><span>Formato de registro</span></header>
+      <dl style="margin:0">
+        <div class="row"><dt>Actor</dt><dd>Autoridad regional</dd></div>
+        <div class="row"><dt>Eje temático</dt><dd>Emergencia climática · sistema frontal</dd></div>
+        <div class="row"><dt>Medio</dt><dd>Radio regional · alcance ponderado</dd></div>
+        <div class="row"><dt>Tono hacia el actor</dt><dd class="tone"><span class="meter"><i style="width:62%"></i></span>Neutro-positivo</dd></div>
+        <div class="row"><dt>Tono hacia la política</dt><dd class="tone"><span class="meter"><i style="width:38%"></i></span>Crítico</dd></div>
+        <div class="row"><dt>Legitimación</dt><dd><span class="tag">Autorización</span><span class="tag">Racionalización</span><span class="tag">Moralización</span><span class="tag">Mitopoiesis</span></dd></div>
+        <div class="row"><dt>Marcos ACD</dt><dd>Van Dijk · Fairclough · Van Leeuwen</dd></div>
+      </dl>
+      <p class="note">Ficha de ejemplo: muestra los campos que se registran, no un caso real.</p>
+    </article>
+  </div>
+  <div class="auth" id="s-auth" aria-label="Autoridades en seguimiento">
+    <div class="person"><span class="av" style="background:#dc9183">CJ</span><div><b>Cristóbal Juliá</b><span>Gobernador Regional</span></div></div>
+    <div class="person"><span class="av" style="background:#f3e7e3">VP</span><div><b>Víctor Pino</b><span>Delegado Presidencial Regional</span></div></div>
+    <div class="person"><span class="av" style="background:#e0896f">AM</span><div><b>Alí Manouchehri</b><span>Alcalde de Coquimbo</span></div></div>
+  </div>
+</div></section>
+
+<style>
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:36px}
+.pillar{border-top:4px solid var(--c);padding-top:18px}
+.pillar h3{font-size:26px;margin-bottom:10px}
+.pillar p{color:var(--soft)}
+@media(max-width:800px){.pillars{grid-template-columns:1fr}}
+</style>
+<style>
+.news-h{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.news-h a{font-weight:700;color:var(--hi);text-decoration:none}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{display:grid;grid-template-rows:auto auto auto 1fr;gap:8px;text-decoration:none;border-radius:18px;overflow:hidden;background:var(--blush);padding-bottom:22px}
+.card .ph{aspect-ratio:16/9;background:linear-gradient(135deg,#dc9183,#a7462f);display:grid;place-items:center;overflow:hidden}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .ph svg{width:56px;opacity:.9}
+.card .meta{padding:6px 22px 0;font-size:13px;color:var(--soft)}
+.card .meta b{color:var(--hi);font-weight:700}
+.card h3{padding:0 22px;font-size:21px}
+.card p{padding:0 22px;margin:0;color:var(--soft);font-size:15px}
+.card:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.empty{color:var(--soft)}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cards{grid-template-columns:1fr}}
+</style>
+<section class="band" id="noticias"><div class="wrap">
+  <div class="news-h"><h2>Noticias y columnas</h2><a href="noticias.html">Ver todas</a></div>
+  <div class="cards" id="news-cards"><p class="empty">Cargando noticias…</p></div>
+</div></section>
+
+<section class="band" id="que-hacemos"><div class="wrap">
+  <h2>¿Qué hacemos?</h2>
+  <div class="pillars">
+    <div class="pillar" style="--c:#48142b"><h3>Investigar</h3><p>Producimos estudios y datos propios sobre la región: quién decide, cómo se reparten los recursos y cómo se cuenta lo que pasa en el territorio.</p></div>
+    <div class="pillar" style="--c:#a7462f"><h3>Formar</h3><p>Acompañamos a dirigencias y organizaciones con herramientas de educación popular para leer su realidad y organizarse mejor.</p></div>
+    <div class="pillar" style="--c:#dc9183"><h3>Incidir</h3><p>Ponemos la evidencia al servicio de las comunidades y la llevamos a la discusión pública y a las instituciones regionales.</p></div>
+  </div>
+</div></section>
+
+<style>
+.bv{--co:#f36870;--pl:#584047;--pe:#ffbf90;background:light-dark(#fffcf5,#221318);color:light-dark(#584047,#f3e3e0)}
+.bv .head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-bottom:40px}
+.bv .name{display:flex;align-items:flex-start;gap:6px}
+.bv .name h2{font-size:clamp(46px,6vw,78px);color:var(--co);line-height:.95}
+.bv .name svg{width:clamp(52px,6vw,78px);flex:none;margin-top:-10px}
+.bv .lead{color:inherit;opacity:.85}
+.bv .lead b{color:inherit}
+.etapas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.etapa{border:1.5px solid currentColor;border-radius:24px;padding:26px}
+.etapa h3{font-size:26px;margin-bottom:14px;color:light-dark(#584047,#fff)}
+.etapa ol{margin:0;padding-left:1.3em;display:grid;gap:8px;font-size:15px}
+.etapa li::marker{color:var(--co);font-weight:700}
+.bv2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:56px;align-items:start}
+.bv h4{font:700 24px/1.1 "Familjen Grotesk",sans-serif;margin:0 0 18px;color:light-dark(#584047,#fff)}
+.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end;height:230px}
+.ladder div{border-radius:10px 10px 0 0;padding:10px 8px;font-size:12px;line-height:1.3;color:#fff;display:flex;flex-direction:column;justify-content:flex-start}
+.ladder b{font:700 15px "Familjen Grotesk",sans-serif;display:block}
+.lnote{font-size:14px;margin-top:12px}
+.lnote b{color:var(--co)}
+.plan{display:grid;gap:0;list-style:none;margin:0;padding:0}
+.plan li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+.plan time{font:700 15px "Familjen Grotesk",sans-serif;color:var(--co);white-space:nowrap}
+.plan b{display:block}
+.plan span{font-size:14px;opacity:.85}
+.prod{margin-top:22px;background:var(--pe);color:#584047;border-radius:18px;padding:20px 22px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.prod p{margin:4px 0 0;font-size:14px;max-width:44ch}
+.prod .btn{background:#584047;color:#fff}
+@media(max-width:900px){.bv .head,.bv2{grid-template-columns:1fr}.etapas{grid-template-columns:1fr}}
+@media(max-width:520px){.ladder{height:260px}.ladder div{font-size:11px;padding:8px 5px}.plan li{grid-template-columns:1fr;gap:2px}}
+</style>
+<section class="band bv" id="brujula"><div class="wrap">
+  <div class="head">
+    <div class="name"><h2>Brújula<br>Vecinal</h2>
+      <svg viewBox="-60 -60 120 120" aria-hidden="true"><g fill="#584047"><path d="M0-58 C5-30 5-12 0 0 C-5-12 -5-30 0-58Z"/><path d="M0-58 C5-30 5-12 0 0 C-5-12 -5-30 0-58Z" transform="rotate(90)"/><path d="M0-58 C5-30 5-12 0 0 C-5-12 -5-30 0-58Z" transform="rotate(180)"/><path d="M0-58 C5-30 5-12 0 0 C-5-12 -5-30 0-58Z" transform="rotate(270)"/></g><g fill="#f36870"><path d="M0-40 C3-22 3-10 0 0 C-3-10 -3-22 0-40Z" transform="rotate(45)"/><path d="M0-40 C3-22 3-10 0 0 C-3-10 -3-22 0-40Z" transform="rotate(135)"/><path d="M0-40 C3-22 3-10 0 0 C-3-10 -3-22 0-40Z" transform="rotate(225)"/><path d="M0-40 C3-22 3-10 0 0 C-3-10 -3-22 0-40Z" transform="rotate(315)"/></g><circle r="9" fill="#ffbf90"/><circle r="4" fill="#fffcf5"/></svg>
+    </div>
+    <div>
+      <p class="lead" style="font-size:19px"><b>Una escuela breve y práctica para dirigentes y organizaciones sociales.</b> Un método de trabajo comunitario ya validado en distintos territorios de Latinoamérica, adaptado para funcionar en pocas sesiones y con productos concretos al cierre de cada proceso.</p>
+      <p class="lead" style="margin:0">Un recorrido en <b>tres etapas y nueve pasos</b>: de mirar la realidad a construir poder colectivo y transformar.</p>
+    </div>
+  </div>
+  <div class="etapas">
+    <article class="etapa"><h3>Comprender su territorio</h3><ol><li><b>Mirar la realidad:</b> ¿qué está pasando realmente aquí?</li><li><b>Poder:</b> ¿quién decide y quién queda fuera?</li><li><b>Participación:</b> ¿participar es lo mismo que decidir?</li></ol></article>
+    <article class="etapa"><h3>Fortalecer su organización</h3><ol><li><b>Comunidad:</b> saberes, relaciones y capacidades que ya tenemos, aunque no los veamos.</li><li><b>Territorio:</b> no es solo un mapa, es un espacio vivido.</li><li><b>Comunicación:</b> ¿quién cuenta nuestra historia? ¿nos representa?</li></ol></article>
+    <article class="etapa"><h3>Actuar con estrategia</h3><ol><li><b>Conocimiento propio:</b> la comunidad también produce conocimiento válido.</li><li><b>Organización:</b> acción colectiva, de la demanda a la decisión.</li><li><b>Plan de acción:</b> de comprender a transformar (Laboratorio).</li></ol></article>
+  </div>
+  <div class="bv2">
+    <div>
+      <h4>¿Participar es decidir?</h4>
+      <div class="ladder" role="img" aria-label="Escalera de cinco niveles de participación, de nos informan a autogestionamos">
+        <div style="height:30%;background:#b9a5a9"><b>1</b>Nos informan</div>
+        <div style="height:45%;background:#9a8187"><b>2</b>Nos consultan</div>
+        <div style="height:62%;background:#584047"><b>3</b>Deliberamos</div>
+        <div style="height:80%;background:#c95a64"><b>4</b>Cogestionamos</div>
+        <div style="height:100%;background:#f36870"><b>5</b>Autogestionamos</div>
+      </div>
+      <p class="lnote">La mayoría de la participación se queda en los escalones 1 y 2. <b>Brújula Vecinal apunta más alto.</b></p>
+    </div>
+    <div>
+      <h4>Propuesta de piloto comunal</h4>
+      <ol class="plan">
+        <li><time>Sem. 1–2</time><div><b>Selección de organizaciones</b><span>6 a 10 juntas de vecinos o dirigencias sociales de la comuna.</span></div></li>
+        <li><time>Sem. 3–12</time><div><b>Recorrido formativo</b><span>9 sesiones prácticas, con ritmo semanal o quincenal a definir con el municipio.</span></div></li>
+        <li><time>Sem. 12–14</time><div><b>Planes de Acción Vecinal</b><span>Cada organización construye y valida su propio plan.</span></div></li>
+        <li><time>Sem. 15</time><div><b>Cierre público</b><span>Presentación de resultados ante la comunidad y la autoridad.</span></div></li>
+      </ol>
+      <div class="prod"><div><b>Cada organización se lleva su Plan de Acción Vecinal</b><p>Problema priorizado, estrategia, aliados y pasos concretos de incidencia. Coordina: Paulina Mora Lara.</p></div><a class="btn" href="#contacto">Llevarlo a mi comuna</a></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.pubs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
+.pub{display:grid;grid-template-rows:auto auto 1fr auto;gap:10px;border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none}
+.pub:hover{border-color:var(--terra)}
+.pub.feat{grid-column:span 2;background:#fffcf5;border-color:#f3d7c6;color:#584047}
+.pub.feat h3{font-size:28px;color:#f36870}
+.kind{font-size:13px;font-weight:700;color:var(--k)}
+.pub p{color:var(--soft);font-size:15px;margin:0}
+.pub.feat p{color:#6d5359}
+.pub .go{font-weight:700;color:var(--hi);font-size:14px}
+.pub.feat .go{color:#584047}
+@media(max-width:900px){.pubs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pubs{grid-template-columns:1fr}.pub.feat{grid-column:auto}}
+</style>
+<section class="band" id="publicaciones"><div class="wrap">
+  <h2>Publicaciones y recursos</h2>
+  <div class="pubs" id="pubs"></div>
+</div></section>
+
+<style>
+.us{background:var(--blush)}
+.us .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px)}
+.facts{display:grid;margin:20px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.facts li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.facts li span{color:var(--soft)}.facts li b{text-align:right;font-weight:600}
+.sym{display:flex;gap:16px;align-items:center;margin-top:24px;background:var(--bg);border-radius:16px;padding:16px 18px}
+.sym img{height:64px;width:auto;flex:none}
+.sym p{margin:0;font-size:14px;color:var(--soft)}
+.sym b{color:var(--ink)}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:3px;background:var(--line)}
+.tl li{position:relative;padding:0 0 26px 40px}
+.tl li::before{content:"";position:absolute;left:0;top:5px;width:21px;height:21px;border-radius:50%;background:var(--blush);border:4px solid var(--vino)}
+:root[data-theme=dark] .tl li::before{border-color:var(--rosa)}
+.tl li.now::before{background:var(--terra);border-color:var(--terra)}
+.tl time{display:block;font:700 16px "Familjen Grotesk",sans-serif;color:var(--hi);white-space:nowrap}
+.tl p{margin:2px 0 0;color:var(--soft);font-size:15px}
+@media(max-width:860px){.us .grid{grid-template-columns:1fr}}
+</style>
+<section class="band us" id="nosotros"><div class="wrap grid">
+  <div>
+    <h2>Nosotros</h2>
+    <p class="lead" style="margin-top:16px">Somos una corporación de derecho privado sin fines de lucro con domicilio en La Serena. Creemos que las comunidades no son un montón de necesidades a la espera de que alguien las resuelva: saben, tienen experiencia y pueden producir su propio conocimiento.</p>
+    <ul class="facts">
+      <li><span>Naturaleza</span><b>Corporación sin fines de lucro</b></li>
+      <li><span>Marco legal</span><b>Código Civil y Ley N.º 20.500</b></li>
+      <li><span>Personalidad jurídica</span><b>N.º 288143, vigente</b></li>
+      <li><span>Domicilio</span><b>La Serena, Región de Coquimbo</b></li>
+    </ul>
+    <div class="sym"><img src="assets/flor.png" alt="" width="30" height="64"><p><b>Nuestro símbolo es la añañuca,</b> flor del desierto florido de la región: aparece cuando la tierra que parecía vacía recibe agua.</p></div>
+  </div>
+  <div>
+    <h3 style="font-size:24px;margin-bottom:22px">Nuestra trayectoria</h3>
+    <ol class="tl">
+      <li><time>17 ene 2019</time><p>Constitución del Centro con cinco socias y socios fundadores.</p></li>
+      <li><time>20 mar 2019</time><p>Inscripción de la personalidad jurídica en el Registro Civil.</p></li>
+      <li><time>7 sep 2026</time><p>Asamblea General de Socios: inicio del proceso de reactivación y regularización institucional.</p></li>
+      <li class="now"><time>En curso</time><p>Renovación de los órganos de la corporación y lanzamiento de Brújula Vecinal.</p></li>
+    </ol>
+  </div>
+</div></section>
+
+<style>
+.news{background:var(--terra);color:#fff}
+.news .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.news h2{color:#fff}.news p{color:#fbe2dc;margin-top:14px}
+.nf{display:flex;gap:10px;flex-wrap:wrap}
+.nf label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.nf input{flex:1 1 240px;min-height:50px;border-radius:999px;border:2px solid #fff;padding:0 20px;font:16px Montserrat,sans-serif;background:#fff;color:#2b0a19}
+.nf button{min-height:50px;font-size:15px}
+.ok{margin:12px 0 0;font-weight:600;min-height:1.5em;color:#fff;flex-basis:100%}
+@media(max-width:800px){.news .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band news" id="boletin"><div class="wrap">
+  <div><h2>Recibe nuestro boletín</h2><p>Análisis del discurso de las autoridades, nuevos datos del Observatorio y convocatorias a Brújula Vecinal, una vez al mes.</p></div>
+  <form class="nf" id="nf" novalidate>
+    <label for="nf-mail">Correo electrónico</label>
+    <input id="nf-mail" type="email" placeholder="tu@correo.cl" autocomplete="email" required>
+    <button class="btn b-vino" type="submit">Suscribirme</button>
+    <p class="ok" id="nf-msg" role="status"></p>
+  </form>
+</div></section>
+
+<style>
+.contact .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.cf{display:grid;gap:14px}
+.cf label{font-weight:600;font-size:14px}
+.cf input,.cf textarea,.cf select{width:100%;font:16px Montserrat,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin-top:6px}
+.cf textarea{min-height:130px;resize:vertical}
+.cf button{justify-self:start;font-size:15px}
+.mail{font:700 clamp(24px,2.8vw,32px) "Familjen Grotesk",sans-serif;color:var(--hi);overflow-wrap:anywhere}
+.sample{font-size:13px;color:var(--soft)}
+@media(max-width:800px){.contact .grid{grid-template-columns:1fr}}
+</style>
+<section class="band contact" id="contacto"><div class="wrap grid">
+  <div>
+    <h2>Conversemos</h2>
+    <p class="lead" style="margin-top:16px">¿Tu organización o municipio quiere implementar Brújula Vecinal o usar los datos del Observatorio? Escríbenos.</p>
+    <p class="mail js-mail">contacto@cedr.cl</p>
+    <p style="color:var(--soft)" id="s-ubic">La Serena · Región de Coquimbo, Chile</p>
+    <p class="sample" id="s-aviso">Correo y redes de ejemplo: se cambian desde el panel de administración.</p>
+  </div>
+  <form class="cf" id="cf" novalidate>
+    <div><label for="cf-name">Nombre</label><input id="cf-name" autocomplete="name" required></div>
+    <div><label for="cf-mail">Correo</label><input id="cf-mail" type="email" autocomplete="email" required></div>
+    <div><label for="cf-topic">Motivo</label><select id="cf-topic"><option>Brújula Vecinal en mi comuna</option><option>Datos del Observatorio</option><option>Colaboración o alianza</option><option>Prensa</option><option>Otro</option></select></div>
+    <div><label for="cf-msg">Mensaje</label><textarea id="cf-msg" required></textarea></div>
+    <button class="btn b-vino" type="submit">Enviar mensaje</button>
+    <p class="sample" id="cf-out" role="status"></p>
+  </form>
+</div></section>
+
+<style>
+.foot{background:var(--vino2);color:#e0c6cc;font-size:14px}
+.foot .cols{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:32px}
+.foot .brand img{width:min(320px,100%);height:auto;margin-bottom:16px}
+.foot h4{color:#fff;font:600 15px Montserrat,sans-serif;margin:0 0 12px}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.foot a{text-decoration:none}.foot a:hover{color:#fff}
+.legal{border-top:1px solid #5a2238;margin-top:36px;padding-top:20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px}
+@media(max-width:860px){.foot .cols{grid-template-columns:repeat(2,minmax(0,1fr))}.foot .cols>div:first-child{grid-column:1/-1}}
+</style>
+<footer class="band foot"><div class="wrap">
+  <div class="cols">
+    <div class="brand"><img src="assets/logo-white.png" alt="CEDR, Centro de Estudios · Desarrollo Regional, Región de Coquimbo" width="320" height="111"><p style="max-width:42ch">Investigación, formación comunitaria y datos abiertos sobre la Región de Coquimbo.</p></div>
+    <div><h4>Observatorio</h4><ul><li><a href="#observatorio">Discurso y prensa</a></li><li><a href="#observatorio">Autoridades</a></li><li><a href="#observatorio">Metodología ACD</a></li></ul></div>
+    <div><h4>Formación</h4><ul><li><a href="#brujula">Brújula Vecinal</a></li><li><a href="#publicaciones">Manuales y guías</a></li><li><a href="#publicaciones">Fichas de caso</a></li></ul></div>
+    <div><h4>Centro</h4><ul><li><a href="noticias.html">Noticias</a></li><li><a href="#nosotros">Nosotros</a></li><li><a href="#boletin">Boletín</a></li><li><a href="#contacto">Contacto</a></li></ul></div>
+  </div>
+  <div class="legal"><span>© <span id="yr">2026</span> Centro de Estudios para el Desarrollo Regional · Personalidad jurídica N.º 288143</span><span>Corporación sin fines de lucro · La Serena, Chile</span></div>
+</div></footer>
+
+<script type="application/json" id="fb-noticias">[
+  {
+    "id": "2026-12-10-presentamos-brujula-vecinal",
+    "titulo": "Presentamos Brújula Vecinal, nuestra escuela para dirigentes y organizaciones",
+    "fecha": "2026-12-10",
+    "categoria": "Noticia",
+    "autor": "Centro de Estudios para el Desarrollo Regional",
+    "resumen": "Un programa comunitario de tres etapas y nueve pasos para que juntas de vecinos y dirigencias sociales pasen de comprender su territorio a transformarlo.",
+    "cuerpo": "El Centro de Estudios para el Desarrollo Regional presenta **Brújula Vecinal**, una escuela breve y práctica para dirigentes y organizaciones sociales de la Región de Coquimbo.\n\nEl programa toma un método de trabajo comunitario ya validado en distintos territorios de Latinoamérica y lo adapta para funcionar en pocas sesiones, con productos concretos al cierre de cada proceso.\n\n## Tres etapas, nueve pasos\n\n- **Comprender su territorio:** mirar la realidad, el poder y la participación.\n- **Fortalecer su organización:** comunidad, territorio y comunicación.\n- **Actuar con estrategia:** conocimiento propio, organización y plan de acción.\n\n## Un piloto de 15 semanas\n\nLa propuesta considera trabajar con 6 a 10 juntas de vecinos o dirigencias sociales por comuna. Cada organización termina el proceso con su propio **Plan de Acción Vecinal** y lo presenta ante la comunidad y la autoridad en un cierre público.\n\n> Démosle una brújula a nuestras comunidades.\n\nLos municipios y organizaciones interesadas pueden escribirnos a través del formulario de contacto.",
+    "imagen": ""
+  },
+  {
+    "id": "2026-12-09-observatorio-primer-corte",
+    "titulo": "Observatorio de Discurso y Prensa: primer corte con 23 apariciones analizadas",
+    "fecha": "2026-12-09",
+    "categoria": "Observatorio",
+    "autor": "Observatorio de Discurso y Prensa",
+    "resumen": "Entre junio y agosto de 2026 registramos y analizamos 23 apariciones de autoridades regionales en prensa, en torno a la emergencia del sistema frontal y al eje fiscal-legislativo.",
+    "cuerpo": "El Observatorio de Discurso y Prensa del Centro registra cada aparición pública de las autoridades de la región y la analiza en dos niveles: la **cobertura** (medio, alcance, tono) y el **discurso** (cómo se legitima lo que se dice y se hace).\n\nEl primer corte reúne 23 apariciones entre junio y agosto de 2026, en torno a dos ejes:\n\n- La emergencia del sistema frontal de julio de 2026.\n- El eje fiscal-legislativo: megarreforma tributaria, compensaciones municipales, seguridad escolar y fondos de reconstrucción.\n\nEl análisis del discurso usa los marcos de Van Dijk, Fairclough y Van Leeuwen, con atención a las estrategias de legitimación: autorización, racionalización, moralización y mitopoiesis.\n\nPróximamente publicaremos los primeros resultados.",
+    "imagen": ""
+  }
+]
+</script>
+<script type="application/json" id="fb-publicaciones">[
+  {
+    "id": "brujula-vecinal",
+    "tipo": "Propuesta de programa · 2026",
+    "titulo": "Brújula Vecinal",
+    "descripcion": "La propuesta completa del programa comunitario: enfoque, objetivos, las tres etapas, la escalera de la participación, el piloto de 15 semanas y lo que gana la comuna.",
+    "enlace": "#brujula",
+    "accion": "Ver el programa",
+    "destacada": true
+  },
+  {
+    "id": "barreras-participacion",
+    "tipo": "Guía",
+    "titulo": "Las 18 barreras de la participación",
+    "descripcion": "Qué impide que las personas participen y cómo reconocerlo en el propio territorio, en lenguaje simple.",
+    "enlace": "#contacto",
+    "accion": "Solicitar",
+    "destacada": false
+  },
+  {
+    "id": "manual-participacion",
+    "tipo": "Manual",
+    "titulo": "Participación: manual en fácil y en difícil",
+    "descripcion": "La escalera de la participación explicada en dos registros: para la comunidad y para quien facilita.",
+    "enlace": "#contacto",
+    "accion": "Solicitar",
+    "destacada": false
+  },
+  {
+    "id": "caso-medellin",
+    "tipo": "Ficha de caso",
+    "titulo": "Medellín: talleres de imaginarios",
+    "descripcion": "Una experiencia de planificación participativa y lo que puede aprender de ella una organización local.",
+    "enlace": "#contacto",
+    "accion": "Solicitar",
+    "destacada": false
+  },
+  {
+    "id": "recurso-proteccion",
+    "tipo": "Material de aula",
+    "titulo": "El recurso de protección",
+    "descripcion": "Una herramienta jurídica al alcance de la comunidad: cuándo procede, plazos y cómo se usa.",
+    "enlace": "#contacto",
+    "accion": "Solicitar",
+    "destacada": false
+  }
+]
+</script>
+<script type="application/json" id="fb-sitio">{
+  "portada": {
+    "titulo": "Pensar la región desde sus territorios",
+    "texto": "Investigamos, formamos y producimos datos sobre la Región de Coquimbo para que comunidades, organizaciones y ciudadanía decidan con más información y más fuerza."
+  },
+  "cifras": [
+    { "numero": "15", "texto": "comunas de la Región de Coquimbo en nuestro foco de estudio" },
+    { "numero": "9", "texto": "pasos en el recorrido formativo de Brújula Vecinal" },
+    { "numero": "23", "texto": "apariciones de autoridades en prensa analizadas (junio a agosto de 2026)" },
+    { "numero": "2019", "texto": "año de constitución como corporación sin fines de lucro" }
+  ],
+  "observatorio": {
+    "corte": "El primer corte reúne 23 apariciones entre junio y agosto de 2026, en torno a dos ejes:",
+    "ejes": ["Sistema frontal de julio de 2026", "Megarreforma tributaria", "Compensaciones municipales", "Seguridad escolar", "Fondos de reconstrucción"]
+  },
+  "autoridades": [
+    { "nombre": "Cristóbal Juliá", "cargo": "Gobernador Regional" },
+    { "nombre": "Víctor Pino", "cargo": "Delegado Presidencial Regional" },
+    { "nombre": "Alí Manouchehri", "cargo": "Alcalde de Coquimbo" }
+  ],
+  "contacto": {
+    "correo": "contacto@cedr.cl",
+    "ubicacion": "La Serena · Región de Coquimbo, Chile",
+    "instagram": "",
+    "facebook": "",
+    "x": ""
+  }
+}
+</script>
+<script src="assets/cedr.js"></script>
+<script>
+{
+  const {esc,fmtDate,safeUrl,loadJSON,byDate}=window.CEDR;
+  const flor='<svg viewBox="-20 -20 40 40" aria-hidden="true"><g fill="#fff">'+[0,60,120,180,240,300].map(a=>'<ellipse cx="0" cy="-9" rx="3.6" ry="9" transform="rotate('+a+')"/>').join('')+'</g><circle r="2.6" fill="#a7462f"/></svg>';
+  loadJSON('data/noticias.json','fb-noticias').then(list=>{
+    const box=document.getElementById('news-cards');
+    const items=(Array.isArray(list)?list:[]).filter(n=>n&&n.titulo&&!n.borrador).sort(byDate).slice(0,3);
+    box.innerHTML=items.length?items.map(n=>{const img=safeUrl(n.imagen);return '<a class="card" href="noticias.html#'+encodeURIComponent(n.id||'')+'"><span class="ph">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':flor)+'</span><span class="meta"><b>'+esc(n.categoria||'Noticia')+'</b> · '+esc(fmtDate(n.fecha))+'</span><h3>'+esc(n.titulo)+'</h3><p>'+esc(n.resumen||'')+'</p></a>'}).join(''):'<p class="empty">Aún no hay noticias publicadas.</p>';
+  });
+
+  loadJSON('data/sitio.json','fb-sitio').then(d=>{
+    if(!d||typeof d!=='object')return;
+    const P=d.portada||{},C=d.contacto||{},O=d.observatorio||{};
+    const t=(id,v)=>{const el=document.getElementById(id);if(el&&v)el.textContent=v};
+    t('s-titulo',P.titulo);t('s-texto',P.texto);t('s-corte',O.corte);t('s-ubic',C.ubicacion);
+    if(Array.isArray(d.cifras)&&d.cifras.length)document.getElementById('s-cifras').innerHTML=d.cifras.filter(c=>c&&c.numero).map(c=>'<div class="stat"><b>'+esc(c.numero)+'</b><span>'+esc(c.texto||'')+'</span></div>').join('');
+    if(Array.isArray(O.ejes))document.getElementById('s-ejes').innerHTML=O.ejes.filter(Boolean).map(e=>'<li>'+esc(e)+'</li>').join('');
+    if(Array.isArray(d.autoridades)){const bg=['#dc9183','#f3e7e3','#e0896f','#f0b8a8'];document.getElementById('s-auth').innerHTML=d.autoridades.filter(a=>a&&a.nombre).map((a,i)=>{const ini=a.nombre.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();return '<div class="person"><span class="av" style="background:'+bg[i%bg.length]+'">'+esc(ini)+'</span><div><b>'+esc(a.nombre)+'</b><span>'+esc(a.cargo||'')+'</span></div></div>'}).join('')}
+    if(C.correo){window.CEDR_MAIL=C.correo;document.querySelectorAll('.js-mail').forEach(el=>el.textContent=C.correo)}
+    document.getElementById('s-aviso').hidden=!!(C.correo&&C.correo!=='contacto@cedr.cl');
+    document.querySelectorAll('[data-red]').forEach(a=>{const u=safeUrl(C[a.dataset.red]);if(u)a.href=u;else a.hidden=true});
+  });
+  loadJSON('data/publicaciones.json','fb-publicaciones').then(list=>{
+    const cols=['#a7462f','#48142b'];let k=0;
+    document.getElementById('pubs').innerHTML=(Array.isArray(list)?list:[]).filter(p=>p&&p.titulo).map(p=>{
+      const url=safeUrl(p.enlace)||'#contacto',ext=/^https?:|\.pdf$/i.test(url);
+      const c=p.destacada?'#f36870':cols[k++%2];
+      return '<a class="pub'+(p.destacada?' feat':'')+'" href="'+esc(url)+'"'+(ext?' target="_blank" rel="noopener"':'')+' style="--k:'+c+'"><span class="kind">'+esc(p.tipo||'')+'</span><h3>'+esc(p.titulo)+'</h3><p>'+esc(p.descripcion||'')+'</p><span class="go">'+esc(p.accion||(ext?'Descargar':'Ver más'))+'</span></a>';
+    }).join('');
+  });
+}
+</script>
+<script>
+{
+  const b=document.getElementById('burger'),m=document.getElementById('menu');
+  b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});
+  m.addEventListener('click',e=>{if(e.target.closest('a')){m.classList.remove('open');b.setAttribute('aria-expanded','false')}});
+  let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  const field=document.getElementById('field');let h='';
+  for(let i=0;i<70;i++){const x=340+rnd()*1100,y=432+rnd()*22,k=.55+rnd()*.55;h+='<use href="#fl" transform="translate('+x.toFixed(0)+' '+y.toFixed(0)+') scale('+k.toFixed(2)+')"'+(i%5===0?' class="sway"':'')+'/>'}
+  field.innerHTML=h;
+  const okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  const nf=document.getElementById('nf'),nm=document.getElementById('nf-msg');
+  nf.addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('nf-mail').value.trim();nm.textContent=okMail(v)?'Gracias. Cuando el boletín esté conectado, te llegará a '+v+'.':'Revisa el correo: parece incompleto.'});
+  const cf=document.getElementById('cf'),co=document.getElementById('cf-out');
+  cf.addEventListener('submit',e=>{e.preventDefault();const n=document.getElementById('cf-name').value.trim(),v=document.getElementById('cf-mail').value.trim(),t=document.getElementById('cf-msg').value.trim();co.textContent=(!n||!okMail(v)||!t)?'Completa nombre, un correo válido y el mensaje.':'Formulario de muestra: falta conectarlo a un correo o servicio de formularios. Por ahora escribe a '+(window.CEDR_MAIL||'contacto@cedr.cl')+'.'});
+  document.getElementById('yr').textContent=new Date().getFullYear();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel CEDR</title>
+<link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6efec;--card:#fff;--ink:#2b0a19;--soft:#6b4a55;--line:#e6d5d0;--vino:#48142b;--terra:#a7462f;--rosa:#dc9183;--ok:#2f7a4a;--bad:#b3261e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Montserrat,system-ui,sans-serif}
+h1,h2,h3{font-family:"Familjen Grotesk",sans-serif;letter-spacing:-.01em;margin:0;line-height:1.1}
+a{color:var(--terra)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+textarea{resize:vertical;min-height:90px;line-height:1.55}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--terra);box-shadow:0 0 0 3px #a7462f22}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
+.hint{font-size:12.5px;color:var(--soft);margin:5px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 18px;border-radius:999px;border:1.5px solid transparent;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;background:#fff;border-color:var(--line);color:var(--ink)}
+.btn:focus-visible{outline:3px solid var(--rosa);outline-offset:2px}
+.btn.pri{background:var(--vino);border-color:var(--vino);color:#fff}
+.btn.sec{background:var(--terra);border-color:var(--terra);color:#fff}
+.btn.del{color:var(--bad);border-color:#ecc9c5}
+.btn.del.arm{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+[hidden]{display:none!important}
+.status{font-size:14px;font-weight:600;min-height:1.4em;margin:0}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}.status.wait{color:var(--soft)}
+#g-status:not(:empty){position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:#fff;padding:12px 20px;border-radius:14px;box-shadow:0 10px 30px #48142b2e;max-width:min(560px,calc(100vw - 32px));text-align:center}
+
+/* Ingreso */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.lcard{background:var(--card);border-radius:22px;padding:clamp(24px,4vw,40px);width:min(460px,100%);box-shadow:0 20px 60px #48142b1c;display:grid;gap:16px}
+.lcard .brand{display:flex;gap:12px;align-items:center}
+.lcard .brand img{height:54px}
+.lcard h1{font-size:28px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.check{display:flex;gap:8px;align-items:center;font-weight:500;font-size:14px}
+.check input{width:18px;height:18px}
+details.help{font-size:13.5px;color:var(--soft);background:var(--bg);border-radius:12px;padding:10px 14px}
+details.help summary{cursor:pointer;font-weight:600;color:var(--ink)}
+details.help ol{padding-left:1.2em;margin:8px 0 0}
+
+/* Panel */
+.bar{background:var(--vino);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(3vw,16px)}
+.bar .brand{display:flex;align-items:center;gap:10px}
+.bar img{height:36px}
+.bar b{font:700 20px "Familjen Grotesk",sans-serif}
+.bar small{display:block;font-size:12px;color:#e3c9ce}
+.bar .act{display:flex;gap:8px;flex-wrap:wrap}
+.bar .btn{background:transparent;color:#fff;border-color:#ffffff55}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:10px max(3vw,16px) 0;border-bottom:1px solid var(--line);background:#fbf6f4}
+.tabs button{flex:none;border:0;background:none;padding:12px 16px;font-weight:600;font-size:14px;border-bottom:3px solid transparent;cursor:pointer;color:var(--soft)}
+.tabs button[aria-selected=true]{color:var(--vino);border-bottom-color:var(--terra)}
+main{padding:22px max(3vw,16px) 60px;max-width:1400px;margin:0 auto}
+.split{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 2px 0 #48142b0d}
+.side{position:sticky;top:12px;display:grid;gap:12px;max-height:calc(100vh - 24px);overflow:auto}
+.items{display:grid;gap:4px;list-style:none;margin:0;padding:0}
+.items li{display:flex;gap:6px;align-items:stretch}
+.items button.it{flex:1;text-align:left;border:1.5px solid transparent;background:var(--bg);border-radius:12px;padding:10px 12px;cursor:pointer;display:grid;gap:2px}
+.items button.it[aria-current=true]{border-color:var(--terra);background:#fff}
+.items .t{font-weight:600;font-size:14px;line-height:1.3}
+.items .m{font-size:12px;color:var(--soft)}
+.badge{display:inline-block;background:#f6e2c9;color:#7a4a12;border-radius:6px;padding:0 6px;font-size:11px;font-weight:700;margin-left:4px}
+.mv{display:grid;gap:2px}
+.mv button{width:30px;flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;font-size:12px}
+.form{display:grid;gap:16px}
+.form h2{font-size:24px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.g3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:14px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-top:6px;border-top:1px solid var(--line)}
+.acts .sp{flex:1}
+.imgbox{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.imgbox img{width:160px;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:var(--bg)}
+.prev{border:1.5px dashed var(--line);border-radius:14px;padding:20px 24px;background:#fff}
+.prev h1{font-size:30px;margin:6px 0 10px}
+.prev .lead{color:var(--soft);font-size:17px}
+.prev h2{font-size:22px;margin:20px 0 8px}
+.prev blockquote{margin:16px 0;padding-left:16px;border-left:4px solid var(--terra);font-weight:600;color:var(--terra)}
+.rep{display:grid;gap:8px}
+.rep .r{display:grid;grid-template-columns:var(--cols,minmax(0,1fr)) auto;gap:8px;align-items:center}
+.rep .x{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--bad);font-size:18px}
+.fmt{font-size:12.5px;color:var(--soft);background:var(--bg);border-radius:10px;padding:8px 12px;margin-top:6px}
+.fmt code{background:#fff;border-radius:4px;padding:0 4px}
+.empty{color:var(--soft);font-size:14px;padding:6px 2px}
+@media(max-width:860px){.split{grid-template-columns:1fr}.side{position:static;max-height:none}.g2,.g3,.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- INGRESO -->
+<section id="login">
+  <form class="lcard" id="f-login" autocomplete="on">
+    <div class="brand"><img src="../assets/flor.png" alt=""><div><h1>Panel CEDR</h1><p class="hint" style="margin:2px 0 0">Edita el sitio y publica cambios en GitHub.</p></div></div>
+    <div class="row2">
+      <div><label for="l-owner">Usuario u organización de GitHub</label><input id="l-owner" required autocomplete="username" placeholder="ej. cedr-coquimbo"></div>
+      <div><label for="l-repo">Repositorio</label><input id="l-repo" required placeholder="cedr-web"></div>
+    </div>
+    <div><label for="l-branch">Rama</label><input id="l-branch" value="main" required></div>
+    <div><label for="l-token">Token de GitHub</label><input id="l-token" type="password" required autocomplete="current-password" placeholder="github_pat_…"></div>
+    <label class="check"><input type="checkbox" id="l-remember"> Recordar el token en este equipo</label>
+    <button class="btn pri" type="submit" id="l-go">Entrar</button>
+    <p class="status" id="l-status" role="status"></p>
+    <details class="help"><summary>¿Cómo creo el token?</summary><ol>
+      <li>En GitHub: tu foto → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+      <li>En <b>Repository access</b> elige <b>Only select repositories</b> y marca el repositorio del sitio.</li>
+      <li>En <b>Permissions → Repository permissions</b>, pon <b>Contents</b> en <b>Read and write</b>.</li>
+      <li>Genera el token, cópialo y pégalo aquí. No lo compartas: quien lo tenga puede cambiar el sitio.</li>
+    </ol></details>
+  </form>
+</section>
+
+<!-- PANEL -->
+<section id="app" hidden>
+  <header class="bar">
+    <div class="brand"><img src="../assets/flor-white.png" alt=""><div><b>Panel CEDR</b><small id="repo-name"></small></div></div>
+    <div class="act"><a class="btn sm" href="../" target="_blank" rel="noopener">Ver sitio</a><button class="btn sm" id="reload" type="button">Recargar datos</button><button class="btn sm" id="logout" type="button">Salir</button></div>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" aria-selected="true" data-tab="noticias">Noticias</button>
+    <button role="tab" aria-selected="false" data-tab="publicaciones">Publicaciones</button>
+    <button role="tab" aria-selected="false" data-tab="portada">Portada y cifras</button>
+    <button role="tab" aria-selected="false" data-tab="observatorio">Observatorio</button>
+    <button role="tab" aria-selected="false" data-tab="contacto">Contacto y redes</button>
+  </nav>
+  <main>
+    <p class="status" id="g-status" role="status"></p>
+
+    <!-- NOTICIAS -->
+    <div class="split" data-view="noticias">
+      <aside class="panel side">
+        <button class="btn sec" type="button" id="n-new">+ Nueva noticia</button>
+        <input type="search" id="n-q" placeholder="Buscar…" aria-label="Buscar noticias">
+        <ul class="items" id="n-list"></ul>
+      </aside>
+      <section class="panel">
+        <form class="form" id="n-form">
+          <h2 id="n-h">Nueva noticia</h2>
+          <div><label for="n-titulo">Título</label><input id="n-titulo" required maxlength="160"></div>
+          <div class="g3">
+            <div><label for="n-autor">Autor o autora</label><input id="n-autor" placeholder="Centro de Estudios para el Desarrollo Regional"></div>
+            <div><label for="n-fecha">Fecha</label><input id="n-fecha" type="date" required></div>
+            <div><label for="n-cat">Categoría</label><input id="n-cat" list="cats" placeholder="Noticia"><datalist id="cats"><option>Noticia</option><option>Columna</option><option>Análisis</option><option>Observatorio</option><option>Brújula Vecinal</option></datalist></div>
+          </div>
+          <div><label for="n-resumen">Resumen</label><textarea id="n-resumen" rows="2" maxlength="320" placeholder="Una o dos frases. Aparece en la portada y bajo el título."></textarea></div>
+          <div><label for="n-cuerpo">Texto</label><textarea id="n-cuerpo" rows="16"></textarea>
+            <div class="fmt">Formato: deja una línea en blanco entre párrafos · <code>## Subtítulo</code> · <code>**negrita**</code> · <code>*cursiva*</code> · <code>- punto de lista</code> · <code>&gt; cita destacada</code> · <code>[texto](https://enlace)</code></div></div>
+          <div><label>Imagen (opcional)</label>
+            <div class="imgbox"><img id="n-img-prev" alt="" hidden><input type="file" id="n-img-file" accept="image/*" style="max-width:280px"><button class="btn sm" type="button" id="n-img-del" hidden>Quitar imagen</button></div>
+            <p class="hint">Se achica sola si es muy grande. Ideal: foto horizontal.</p></div>
+          <label class="check"><input type="checkbox" id="n-borrador"> Guardar como borrador (no se muestra en el sitio)</label>
+          <div class="acts">
+            <button class="btn pri" type="submit" id="n-save">Guardar y publicar</button>
+            <button class="btn" type="button" id="n-prev-btn">Vista previa</button>
+            <span class="sp"></span>
+            <button class="btn del" type="button" id="n-del" hidden>Eliminar</button>
+          </div>
+          <div class="prev" id="n-prev" hidden></div>
+        </form>
+      </section>
+    </div>
+
+    <!-- PUBLICACIONES -->
+    <div class="split" data-view="publicaciones" hidden>
+      <aside class="panel side">
+        <button class="btn sec" type="button" id="p-new">+ Nueva publicación</button>
+        <ul class="items" id="p-list"></ul>
+        <p class="hint">Usa las flechas para cambiar el orden en el sitio.</p>
+      </aside>
+      <section class="panel">
+        <form class="form" id="p-form">
+          <h2 id="p-h">Nueva publicación</h2>
+          <div class="g2">
+            <div><label for="p-titulo">Título</label><input id="p-titulo" required maxlength="140"></div>
+            <div><label for="p-tipo">Tipo</label><input id="p-tipo" list="tipos" placeholder="Guía, Manual, Informe…"><datalist id="tipos"><option>Guía</option><option>Manual</option><option>Informe</option><option>Ficha de caso</option><option>Material de aula</option><option>Propuesta de programa</option></datalist></div>
+          </div>
+          <div><label for="p-desc">Descripción</label><textarea id="p-desc" rows="3" maxlength="400"></textarea></div>
+          <div class="g2">
+            <div><label for="p-enlace">Enlace</label><input id="p-enlace" placeholder="https://… o #contacto"><p class="hint">Si subes un PDF, el enlace se completa solo.</p></div>
+            <div><label for="p-accion">Texto del botón</label><input id="p-accion" placeholder="Descargar, Solicitar, Ver más…"></div>
+          </div>
+          <div><label for="p-pdf">Subir PDF (opcional, hasta 25 MB)</label><input type="file" id="p-pdf" accept="application/pdf"></div>
+          <label class="check"><input type="checkbox" id="p-dest"> Destacada (tarjeta grande con los colores de Brújula Vecinal)</label>
+          <div class="acts"><button class="btn pri" type="submit" id="p-save">Guardar y publicar</button><span class="sp"></span><button class="btn del" type="button" id="p-del" hidden>Eliminar</button></div>
+        </form>
+      </section>
+    </div>
+
+    <!-- PORTADA -->
+    <section class="panel" data-view="portada" hidden>
+      <form class="form" id="s-portada">
+        <h2>Portada y cifras</h2>
+        <div><label for="s-titulo">Título principal</label><input id="s-titulo" maxlength="90"></div>
+        <div><label for="s-texto">Texto bajo el título</label><textarea id="s-texto" rows="3" maxlength="300"></textarea></div>
+        <div><label>Cifras destacadas (franja vino)</label><div class="rep" id="s-cifras" style="--cols:7em minmax(0,1fr)"></div><button class="btn sm" type="button" id="s-cifra-add" style="margin-top:8px">+ Agregar cifra</button><p class="hint">Mejor cuatro. Usa solo datos verificables.</p></div>
+        <div class="acts"><button class="btn pri" type="submit">Guardar y publicar</button></div>
+      </form>
+    </section>
+
+    <!-- OBSERVATORIO -->
+    <section class="panel" data-view="observatorio" hidden>
+      <form class="form" id="s-obs">
+        <h2>Observatorio</h2>
+        <div><label for="s-corte">Frase del corte actual</label><textarea id="s-corte" rows="2" maxlength="220"></textarea></div>
+        <div><label>Ejes temáticos</label><div class="rep" id="s-ejes"></div><button class="btn sm" type="button" id="s-eje-add" style="margin-top:8px">+ Agregar eje</button></div>
+        <div><label>Autoridades en seguimiento</label><div class="rep" id="s-auth" style="--cols:minmax(0,1fr) minmax(0,1fr)"></div><button class="btn sm" type="button" id="s-auth-add" style="margin-top:8px">+ Agregar autoridad</button></div>
+        <div class="acts"><button class="btn pri" type="submit">Guardar y publicar</button></div>
+      </form>
+    </section>
+
+    <!-- CONTACTO -->
+    <section class="panel" data-view="contacto" hidden>
+      <form class="form" id="s-cont">
+        <h2>Contacto y redes</h2>
+        <div class="g2">
+          <div><label for="s-correo">Correo de contacto</label><input id="s-correo" type="email"></div>
+          <div><label for="s-ubic">Ubicación</label><input id="s-ubic"></div>
+        </div>
+        <div class="g3" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <div><label for="s-ig">Instagram</label><input id="s-ig" placeholder="https://instagram.com/…"></div>
+          <div><label for="s-fb">Facebook</label><input id="s-fb" placeholder="https://facebook.com/…"></div>
+          <div><label for="s-x">X</label><input id="s-x" placeholder="https://x.com/…"></div>
+        </div>
+        <p class="hint">Las redes que dejes vacías no se muestran en el sitio.</p>
+        <div class="acts"><button class="btn pri" type="submit">Guardar y publicar</button></div>
+      </form>
+    </section>
+  </main>
+</section>
+
+<script src="../assets/cedr.js"></script>
+<script>
+{
+  const {esc,md,slug,today,fmtDate,safeUrl}=window.CEDR;
+  const $=id=>document.getElementById(id);
+  const store={get:(k,s)=>{try{return (s?sessionStorage:localStorage).getItem(k)}catch(e){return null}},set:(k,v,s)=>{try{(s?sessionStorage:localStorage).setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch(e){}}};
+  const S={owner:'',repo:'',branch:'main',token:''};
+  const F={
+    noticias:{path:'data/noticias.json',data:[],sha:null,def:[]},
+    publicaciones:{path:'data/publicaciones.json',data:[],sha:null,def:[]},
+    sitio:{path:'data/sitio.json',data:{},sha:null,def:{}}
+  };
+
+  /* ---------- GitHub ---------- */
+  const b64enc=bytes=>{let bin='';for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(bin)};
+  const b64dec=b=>new TextDecoder().decode(Uint8Array.from(atob(String(b).replace(/\s/g,'')),c=>c.charCodeAt(0)));
+  const cpath=p=>'/contents/'+p.split('/').map(encodeURIComponent).join('/');
+  async function gh(method,path,body){
+    const r=await fetch('https://api.github.com/repos/'+encodeURIComponent(S.owner)+'/'+encodeURIComponent(S.repo)+path,{method,headers:Object.assign({Authorization:'Bearer '+S.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
+    if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e}
+    return r.status===204?null:r.json();
+  }
+  const errMsg=e=>({401:'El token no es válido o expiró. Sal y vuelve a entrar con uno nuevo.',403:'El token no tiene permiso de escritura. Revisa que "Contents" esté en "Read and write".',404:'No encuentro el repositorio, la rama o el archivo. Revisa usuario, repositorio y rama.',409:'El contenido cambió mientras editabas. Pulsa "Recargar datos" y vuelve a intentar.',422:'GitHub rechazó el cambio (puede que el archivo haya cambiado). Pulsa "Recargar datos" y vuelve a intentar.'}[e.status]||(e.status?'Error de GitHub ('+e.status+').':'No hay conexión con GitHub.'));
+  async function loadFile(k){
+    const f=F[k];
+    try{const j=await gh('GET',cpath(f.path)+'?ref='+encodeURIComponent(S.branch));f.sha=j.sha;f.data=JSON.parse(b64dec(j.content))}
+    catch(e){if(e.status===404){f.sha=null;f.data=structuredClone(f.def)}else throw e}
+  }
+  async function saveFile(k,msg){
+    const f=F[k];
+    const j=await gh('PUT',cpath(f.path),{message:msg,content:b64enc(new TextEncoder().encode(JSON.stringify(f.data,null,2)+'\n')),branch:S.branch,...(f.sha?{sha:f.sha}:{})});
+    f.sha=j.content.sha;
+  }
+  async function uploadBin(path,b64,msg){await gh('PUT',cpath(path),{message:msg,content:b64,branch:S.branch})}
+
+  const status=(el,txt,kind)=>{el.textContent=txt||'';el.className='status '+(kind||'')};
+  const busy=(btn,on)=>{if(btn){btn.disabled=on}};
+  const DONE='Publicado. El sitio se actualiza en uno o dos minutos.';
+
+  /* Guarda con respaldo: si GitHub falla, se deshace el cambio local. */
+  async function commit(k,mutate,msg,btn,st){
+    const prev=structuredClone(F[k].data);
+    busy(btn,true);status(st,'Publicando…','wait');
+    try{mutate(F[k].data);await saveFile(k,msg);status(st,DONE,'ok');dirty=false;return true}
+    catch(e){F[k].data=prev;status(st,errMsg(e),'bad');return false}
+    finally{busy(btn,false)}
+  }
+
+  /* ---------- Ingreso ---------- */
+  ['owner','repo','branch'].forEach(k=>{const v=store.get('cedr_'+k);if(v)$('l-'+k).value=v});
+  const saved=store.get('cedr_token')||store.get('cedr_token',true);
+  if(saved){$('l-token').value=saved;$('l-remember').checked=!!store.get('cedr_token')}
+  $('f-login').addEventListener('submit',async e=>{
+    e.preventDefault();
+    S.owner=$('l-owner').value.trim();S.repo=$('l-repo').value.trim();S.branch=$('l-branch').value.trim()||'main';S.token=$('l-token').value.trim();
+    busy($('l-go'),true);status($('l-status'),'Conectando con GitHub…','wait');
+    try{
+      await gh('GET','');
+      ['owner','repo','branch'].forEach(k=>store.set('cedr_'+k,S[k]));
+      store.del('cedr_token');store.set('cedr_token',S.token,!$('l-remember').checked);
+      await loadAll();
+      $('login').hidden=true;$('app').hidden=false;$('repo-name').textContent=S.owner+'/'+S.repo+' · '+S.branch;
+      status($('l-status'),'');
+    }catch(err){status($('l-status'),errMsg(err),'bad')}
+    finally{busy($('l-go'),false)}
+  });
+  $('logout').addEventListener('click',()=>{store.del('cedr_token');location.reload()});
+  async function loadAll(){await Promise.all(Object.keys(F).map(loadFile));renderN();renderP();fillSitio()}
+  $('reload').addEventListener('click',async()=>{status($('g-status'),'Recargando…','wait');try{await loadAll();curN=-1;curP=-1;newN();newP();status($('g-status'),'Datos al día.','ok')}catch(e){status($('g-status'),errMsg(e),'bad')}});
+
+  /* ---------- Pestañas ---------- */
+  $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;
+    document.querySelectorAll('#tabs [data-tab]').forEach(t=>t.setAttribute('aria-selected',t===b));
+    document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==b.dataset.tab);status($('g-status'),'')});
+  let dirty=false;
+  document.addEventListener('input',e=>{if(e.target.closest('#app form'))dirty=true});
+  window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+  /* Doble clic de seguridad para eliminar */
+  const armDel=(btn,fn)=>btn.addEventListener('click',()=>{if(btn.classList.contains('arm')){btn.classList.remove('arm');btn.textContent='Eliminar';fn()}else{btn.classList.add('arm');btn.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{btn.classList.remove('arm');btn.textContent='Eliminar'},4000)}});
+
+  /* Imagen: achica a 1600 px de ancho como máximo */
+  const shrink=file=>new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const k=Math.min(1,1600/im.width);if(k===1&&file.size<900000&&/^image\/(jpeg|png|webp|gif)$/.test(file.type)){res({b64:fr.result.split(',')[1],ext:(file.type.split('/')[1]||'jpg').replace('jpeg','jpg'),url:fr.result});return}
+    const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.85);res({b64:u.split(',')[1],ext:'jpg',url:u})};im.src=fr.result};fr.readAsDataURL(file)});
+  const readB64=file=>new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>res(fr.result.split(',')[1]);fr.readAsDataURL(file)});
+  const stamp=()=>Date.now().toString(36);
+
+  /* ---------- Noticias ---------- */
+  let curN=-1,nImg='',nImgPending=null;const localImg={};
+  const nItems=()=>F.noticias.data;
+  function renderN(){
+    const q=$('n-q').value.trim().toLowerCase();
+    const list=nItems().map((n,i)=>({n,i})).filter(({n})=>!q||(n.titulo||'').toLowerCase().includes(q));
+    $('n-list').innerHTML=list.length?list.map(({n,i})=>'<li><button type="button" class="it" data-i="'+i+'" aria-current="'+(i===curN)+'"><span class="t">'+esc(n.titulo||'(sin título)')+(n.borrador?'<span class="badge">Borrador</span>':'')+'</span><span class="m">'+esc(fmtDate(n.fecha))+' · '+esc(n.categoria||'Noticia')+'</span></button></li>').join(''):'<li class="empty">Sin noticias todavía.</li>';
+  }
+  function setImg(url){nImg=url||'';const p=$('n-img-prev');const src=nImgPending?nImgPending.url:(nImg?(localImg[nImg]||'../'+nImg):'');p.hidden=!src;p.src=src||'';$('n-img-del').hidden=!src;$('n-img-file').value=''}
+  function editN(i){
+    curN=i;const n=nItems()[i]||{};nImgPending=null;
+    $('n-h').textContent=i<0?'Nueva noticia':'Editar noticia';
+    $('n-titulo').value=n.titulo||'';$('n-autor').value=n.autor||'';$('n-fecha').value=n.fecha||today();$('n-cat').value=n.categoria||'Noticia';
+    $('n-resumen').value=n.resumen||'';$('n-cuerpo').value=n.cuerpo||'';$('n-borrador').checked=!!n.borrador;
+    setImg(n.imagen);$('n-del').hidden=i<0;$('n-prev').hidden=true;$('n-prev-btn').textContent='Vista previa';
+    status($('g-status'),'');dirty=false;renderN();
+  }
+  const newN=()=>editN(-1);
+  $('n-new').addEventListener('click',newN);
+  $('n-q').addEventListener('input',renderN);
+  $('n-list').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)editN(+b.dataset.i)});
+  $('n-img-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(!/^image\//.test(f.type)){status($('g-status'),'Ese archivo no es una imagen.','bad');return}try{nImgPending=await shrink(f);setImg(nImg);dirty=true}catch(err){status($('g-status'),'No pude leer la imagen.','bad')}});
+  $('n-img-del').addEventListener('click',()=>{nImgPending=null;setImg('');dirty=true});
+  const formN=()=>({titulo:$('n-titulo').value.trim(),fecha:$('n-fecha').value||today(),categoria:$('n-cat').value.trim()||'Noticia',autor:$('n-autor').value.trim(),resumen:$('n-resumen').value.trim(),cuerpo:$('n-cuerpo').value.replace(/\s+$/,''),imagen:nImg,borrador:$('n-borrador').checked});
+  $('n-prev-btn').addEventListener('click',()=>{const p=$('n-prev');if(!p.hidden){p.hidden=true;$('n-prev-btn').textContent='Vista previa';return}
+    const n=formN();const src=nImgPending?nImgPending.url:(n.imagen?(localImg[n.imagen]||'../'+n.imagen):'');
+    p.innerHTML='<div class="m" style="font-size:13px;color:var(--soft)"><b style="color:var(--terra)">'+esc(n.categoria)+'</b> · '+esc(fmtDate(n.fecha))+(n.autor?' · '+esc(n.autor):'')+'</div><h1>'+esc(n.titulo||'(sin título)')+'</h1>'+(n.resumen?'<p class="lead">'+esc(n.resumen)+'</p>':'')+(src?'<img src="'+esc(src)+'" alt="" style="width:100%;border-radius:12px;margin:10px 0 16px">':'')+md(n.cuerpo);
+    p.hidden=false;$('n-prev-btn').textContent='Ocultar vista previa'});
+  $('n-form').addEventListener('submit',async e=>{
+    e.preventDefault();const st=$('g-status'),btn=$('n-save');
+    const n=formN();if(!n.titulo){status(st,'Falta el título.','bad');return}
+    const existing=curN>=0?nItems()[curN]:null;
+    n.id=existing&&existing.id?existing.id:(n.fecha+'-'+slug(n.titulo));
+    if(!existing){let base=n.id,k=2;while(nItems().some(x=>x.id===n.id))n.id=base+'-'+k++}
+    if(nImgPending){busy(btn,true);status(st,'Subiendo imagen…','wait');
+      const path='img/noticias/'+n.fecha+'-'+slug(n.titulo).slice(0,40)+'-'+stamp()+'.'+nImgPending.ext;
+      try{await uploadBin(path,nImgPending.b64,'Imagen: '+n.titulo);n.imagen=path;nImg=path;localImg[path]=nImgPending.url}catch(err){busy(btn,false);status(st,errMsg(err),'bad');return}}
+    const ok=await commit('noticias',d=>{if(existing)d[curN]=n;else d.unshift(n);d.sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)))},(existing?'Editar':'Nueva')+' noticia: '+n.titulo,btn,st);
+    if(ok){nImgPending=null;curN=nItems().findIndex(x=>x.id===n.id);$('n-h').textContent='Editar noticia';$('n-del').hidden=false;setImg(n.imagen);renderN();if(n.borrador)status(st,'Guardada como borrador: no aparece en el sitio.','ok')}
+  });
+  armDel($('n-del'),async()=>{if(curN<0)return;const t=nItems()[curN].titulo;const i=curN;const ok=await commit('noticias',d=>d.splice(i,1),'Eliminar noticia: '+t,$('n-del'),$('g-status'));if(ok){newN();status($('g-status'),'Noticia eliminada. El sitio se actualiza en uno o dos minutos.','ok')}});
+
+  /* ---------- Publicaciones ---------- */
+  let curP=-1;
+  const pItems=()=>F.publicaciones.data;
+  function renderP(){
+    $('p-list').innerHTML=pItems().length?pItems().map((p,i)=>'<li><button type="button" class="it" data-i="'+i+'" aria-current="'+(i===curP)+'"><span class="t">'+esc(p.titulo||'(sin título)')+(p.destacada?'<span class="badge">Destacada</span>':'')+'</span><span class="m">'+esc(p.tipo||'')+'</span></button><span class="mv"><button type="button" data-up="'+i+'" aria-label="Subir">▲</button><button type="button" data-down="'+i+'" aria-label="Bajar">▼</button></span></li>').join(''):'<li class="empty">Sin publicaciones todavía.</li>';
+  }
+  function editP(i){curP=i;const p=pItems()[i]||{};$('p-h').textContent=i<0?'Nueva publicación':'Editar publicación';
+    $('p-titulo').value=p.titulo||'';$('p-tipo').value=p.tipo||'';$('p-desc').value=p.descripcion||'';$('p-enlace').value=p.enlace||'';$('p-accion').value=p.accion||'';$('p-dest').checked=!!p.destacada;$('p-pdf').value='';
+    $('p-del').hidden=i<0;status($('g-status'),'');dirty=false;renderP()}
+  const newP=()=>editP(-1);
+  $('p-new').addEventListener('click',newP);
+  $('p-list').addEventListener('click',async e=>{
+    const it=e.target.closest('[data-i]');if(it){editP(+it.dataset.i);return}
+    const up=e.target.closest('[data-up]'),dn=e.target.closest('[data-down]');if(!up&&!dn)return;
+    const i=+(up?up.dataset.up:dn.dataset.down),j=up?i-1:i+1;if(j<0||j>=pItems().length)return;
+    const t=pItems()[i].titulo;
+    const ok=await commit('publicaciones',d=>{[d[i],d[j]]=[d[j],d[i]]},'Reordenar publicaciones',null,$('g-status'));
+    if(ok){if(curP===i)curP=j;else if(curP===j)curP=i;renderP();status($('g-status'),'Orden guardado: «'+t+'» se movió.','ok')}
+  });
+  $('p-form').addEventListener('submit',async e=>{
+    e.preventDefault();const st=$('g-status'),btn=$('p-save');
+    const p={titulo:$('p-titulo').value.trim(),tipo:$('p-tipo').value.trim(),descripcion:$('p-desc').value.trim(),enlace:$('p-enlace').value.trim(),accion:$('p-accion').value.trim(),destacada:$('p-dest').checked};
+    if(!p.titulo){status(st,'Falta el título.','bad');return}
+    const existing=curP>=0?pItems()[curP]:null;p.id=existing&&existing.id?existing.id:slug(p.titulo)+'-'+stamp();
+    const pdf=$('p-pdf').files[0];
+    if(pdf){if(pdf.size>25*1024*1024){status(st,'El PDF pesa más de 25 MB. Comprímelo o súbelo a Drive y pega el enlace.','bad');return}
+      busy(btn,true);status(st,'Subiendo PDF…','wait');
+      try{const path='docs/'+slug(p.titulo).slice(0,50)+'-'+stamp()+'.pdf';await uploadBin(path,await readB64(pdf),'PDF: '+p.titulo);p.enlace=path;if(!p.accion)p.accion='Descargar PDF';$('p-enlace').value=path;$('p-accion').value=p.accion}
+      catch(err){busy(btn,false);status(st,errMsg(err),'bad');return}}
+    if(p.enlace&&!safeUrl(p.enlace)){status(st,'El enlace debe empezar con https:// o ser #contacto, #brujula, etc.','bad');busy(btn,false);return}
+    const ok=await commit('publicaciones',d=>{if(existing)d[curP]=p;else d.push(p)},(existing?'Editar':'Nueva')+' publicación: '+p.titulo,btn,st);
+    if(ok){$('p-pdf').value='';curP=pItems().findIndex(x=>x.id===p.id);$('p-h').textContent='Editar publicación';$('p-del').hidden=false;renderP()}
+  });
+  armDel($('p-del'),async()=>{if(curP<0)return;const t=pItems()[curP].titulo,i=curP;const ok=await commit('publicaciones',d=>d.splice(i,1),'Eliminar publicación: '+t,$('p-del'),$('g-status'));if(ok){newP();status($('g-status'),'Publicación eliminada.','ok')}});
+
+  /* ---------- Sitio (portada, observatorio, contacto) ---------- */
+  const rep=(box,rows,fields)=>{$(box).innerHTML=rows.map(r=>'<div class="r">'+fields.map(f=>'<input aria-label="'+esc(f.l)+'" placeholder="'+esc(f.l)+'" data-f="'+f.k+'" value="'+esc(f.k?r[f.k]||'':r)+'">').join('')+'<button type="button" class="x" aria-label="Quitar">×</button></div>').join('')};
+  const readRep=(box,fields)=>[...$(box).querySelectorAll('.r')].map(r=>{const ins=[...r.querySelectorAll('input')];if(!fields[0].k)return ins[0].value.trim();const o={};fields.forEach((f,i)=>o[f.k]=ins[i].value.trim());return o}).filter(o=>typeof o==='string'?o:Object.values(o).some(Boolean));
+  const CIF=[{k:'numero',l:'Número'},{k:'texto',l:'Qué mide'}],EJE=[{k:'',l:'Eje temático'}],AUT=[{k:'nombre',l:'Nombre'},{k:'cargo',l:'Cargo'}];
+  document.addEventListener('click',e=>{const x=e.target.closest('.rep .x');if(x){x.parentElement.remove();dirty=true}});
+  const addRow=(box,fields)=>{const d=document.createElement('div');d.className='r';d.innerHTML=fields.map(f=>'<input aria-label="'+esc(f.l)+'" placeholder="'+esc(f.l)+'">').join('')+'<button type="button" class="x" aria-label="Quitar">×</button>';$(box).appendChild(d);d.querySelector('input').focus()};
+  $('s-cifra-add').addEventListener('click',()=>addRow('s-cifras',CIF));
+  $('s-eje-add').addEventListener('click',()=>addRow('s-ejes',EJE));
+  $('s-auth-add').addEventListener('click',()=>addRow('s-auth',AUT));
+  function fillSitio(){
+    const d=F.sitio.data||{},P=d.portada||{},O=d.observatorio||{},C=d.contacto||{};
+    $('s-titulo').value=P.titulo||'';$('s-texto').value=P.texto||'';rep('s-cifras',d.cifras||[],CIF);
+    $('s-corte').value=O.corte||'';rep('s-ejes',O.ejes||[],EJE);rep('s-auth',d.autoridades||[],AUT);
+    $('s-correo').value=C.correo||'';$('s-ubic').value=C.ubicacion||'';$('s-ig').value=C.instagram||'';$('s-fb').value=C.facebook||'';$('s-x').value=C.x||'';
+  }
+  const sitioSave=(form,label,mut)=>$(form).addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter||$(form).querySelector('[type=submit]');
+    for(const u of ['s-ig','s-fb','s-x'])if(form==='s-cont'&&$(u).value.trim()&&!/^https?:\/\//.test($(u).value.trim())){status($('g-status'),'Los enlaces de redes deben empezar con https://','bad');return}
+    await commit('sitio',d=>mut(d),'Sitio: '+label,btn,$('g-status'))});
+  sitioSave('s-portada','portada y cifras',d=>{d.portada={titulo:$('s-titulo').value.trim(),texto:$('s-texto').value.trim()};d.cifras=readRep('s-cifras',CIF)});
+  sitioSave('s-obs','observatorio',d=>{d.observatorio={corte:$('s-corte').value.trim(),ejes:readRep('s-ejes',EJE)};d.autoridades=readRep('s-auth',AUT)});
+  sitioSave('s-cont','contacto y redes',d=>{d.contacto={correo:$('s-correo').value.trim(),ubicacion:$('s-ubic').value.trim(),instagram:$('s-ig').value.trim(),facebook:$('s-fb').value.trim(),x:$('s-x').value.trim()}});
+
+  newN();newP();
+}
+</script>
+</body>
+</html>

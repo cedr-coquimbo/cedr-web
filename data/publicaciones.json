@@ -1,0 +1,47 @@
+[
+  {
+    "id": "brujula-vecinal",
+    "tipo": "Propuesta de programa · 2026",
+    "titulo": "Brújula Vecinal",
+    "descripcion": "La propuesta completa del programa comunitario: enfoque, objetivos, las tres etapas, la escalera de la participación, el piloto de 15 semanas y lo que gana la comuna.",
+    "enlace": "#brujula",
+    "accion": "Ver el programa",
+    "destacada": true
+  },
+  {
+    "id": "barreras-participacion",
+    "tipo": "Guía",
+    "titulo": "Las 18 barreras de la participación",
+    "descripcion": "Qué impide que las personas participen y cómo reconocerlo en el propio territorio, en lenguaje simple.",
+    "enlace": "#contacto",
+    "accion": "Solicitar",
+    "destacada": false
+  },
+  {
+    "id": "manual-participacion",
+    "tipo": "Manual",
+    "titulo": "Participación: manual en fácil y en difícil",
+    "descripcion": "La escalera de la participación explicada en dos registros: para la comunidad y para quien facilita.",
+    "enlace": "#contacto",
+    "accion": "Solicitar",
+    "destacada": false
+  },
+  {
+    "id": "caso-medellin",
+    "tipo": "Ficha de caso",
+    "titulo": "Medellín: talleres de imaginarios",
+    "descripcion": "Una experiencia de planificación participativa y lo que puede aprender de ella una organización local.",
+    "enlace": "#contacto",
+    "accion": "Solicitar",
+    "destacada": false
+  },
+  {
+    "id": "recurso-proteccion",
+    "tipo": "Material de aula",
+    "titulo": "El recurso de protección",
+    "descripcion": "Una herramienta jurídica al alcance de la comunidad: cuándo procede, plazos y cómo se usa.",
+    "enlace": "#contacto",
+    "accion": "Solicitar",
+    "destacada": false
+  }
+]

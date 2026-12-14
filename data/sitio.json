@@ -1,0 +1,28 @@
+{
+  "portada": {
+    "titulo": "Pensar la región desde sus territorios",
+    "texto": "Investigamos, formamos y producimos datos sobre la Región de Coquimbo para que comunidades, organizaciones y ciudadanía decidan con más información y más fuerza."
+  },
+  "cifras": [
+    { "numero": "15", "texto": "comunas de la Región de Coquimbo en nuestro foco de estudio" },
+    { "numero": "9", "texto": "pasos en el recorrido formativo de Brújula Vecinal" },
+    { "numero": "23", "texto": "apariciones de autoridades en prensa analizadas (junio a agosto de 2026)" },
+    { "numero": "2019", "texto": "año de constitución como corporación sin fines de lucro" }
+  ],
+  "observatorio": {
+    "corte": "El primer corte reúne 23 apariciones entre junio y agosto de 2026, en torno a dos ejes:",
+    "ejes": ["Sistema frontal de julio de 2026", "Megarreforma tributaria", "Compensaciones municipales", "Seguridad escolar", "Fondos de reconstrucción"]
+  },
+  "autoridades": [
+    { "nombre": "Cristóbal Juliá", "cargo": "Gobernador Regional" },
+    { "nombre": "Víctor Pino", "cargo": "Delegado Presidencial Regional" },
+    { "nombre": "Alí Manouchehri", "cargo": "Alcalde de Coquimbo" }
+  ],
+  "contacto": {
+    "correo": "contacto@cedr.cl",
+    "ubicacion": "La Serena · Región de Coquimbo, Chile",
+    "instagram": "",
+    "facebook": "",
+    "x": ""
+  }
+}
