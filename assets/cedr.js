@@ -42,6 +42,11 @@
     if (o.titulo && !o.id && o.fecha) o.id = String(o.fecha).slice(0, 10) + '-' + slug(o.titulo);
     else if (o.id) o.id = slug(o.id) || o.id;
     if (o.archivo) o.enlace = o.archivo;
+    /* Rutas de imágenes siempre desde la raíz del sitio, para que funcionen en /noticias/… */
+    const abs = u => (typeof u === 'string' && /^[a-z0-9_-]+\//i.test(u) && !/^https?:/i.test(u)) ? '/' + u : u;
+    if (o.imagen) o.imagen = abs(o.imagen);
+    if (o.enlace) o.enlace = abs(o.enlace);
+    if (Array.isArray(o.galeria)) o.galeria = o.galeria.map(g => typeof g === 'string' ? abs(g) : (g && g.imagen ? Object.assign({}, g, { imagen: abs(g.imagen) }) : g));
     return o;
   }) : list;
 
