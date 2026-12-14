@@ -23,7 +23,7 @@
   },
   {
     "titulo": "Observatorio de Discurso y Prensa: primer corte con 23 apariciones analizadas",
-    "borrador": false,
+    "borrador": true,
     "fecha": "2026-12-09",
     "categoria": "Observatorio",
     "autor": "Observatorio de Discurso y Prensa",
