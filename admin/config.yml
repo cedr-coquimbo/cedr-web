@@ -1,0 +1,134 @@
+# Panel de edición del CEDR (Sveltia CMS), igual al de Radar Diario
+backend:
+  name: github
+  repo: cedr-coquimbo/cedr-web
+  branch: main
+
+site_url: https://cedr-web.pages.dev
+display_url: https://cedr-web.pages.dev
+locale: es
+
+media_folder: img/noticias
+public_folder: /img/noticias
+
+# Achica y aligera automáticamente las fotos que se suben desde el panel
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
+      transformations:
+        raster_image:
+          format: webp
+          quality: 82
+          width: 1600
+          height: 1600
+
+collections:
+  - name: noticias
+    label: Noticias
+    files:
+      - name: noticias
+        label: Noticias y columnas
+        file: data/noticias.json
+        format: json
+        fields:
+          - name: noticias
+            label: Noticias
+            label_singular: noticia
+            widget: list
+            root: true
+            add_to_top: true
+            summary: "{{fields.borrador | ternary('📝 BORRADOR · ', '')}}{{fields.fecha}} · {{fields.titulo}}"
+            fields:
+              - { name: titulo, label: Título, widget: string }
+              - name: borrador
+                label: "📝 Borrador (todavía no se publica)"
+                widget: boolean
+                required: false
+                default: false
+                hint: "Enciéndelo y aprieta Guardar para dejar la nota guardada sin que aparezca en la web. Cuando esté lista, apágalo y vuelve a Guardar."
+              - { name: fecha, label: Fecha, widget: datetime, time_format: false, date_format: "DD-MM-YYYY", format: "YYYY-MM-DD" }
+              - name: categoria
+                label: Categoría
+                widget: select
+                default: Noticia
+                options: [Noticia, Columna, Análisis, Observatorio, Brújula Vecinal]
+              - { name: autor, label: "Autor o autora", widget: string, required: false, default: "Centro de Estudios para el Desarrollo Regional" }
+              - { name: resumen, label: "Resumen (una o dos frases)", widget: text, hint: "Aparece en la portada y bajo el título." }
+              - { name: imagen, label: "Foto principal", widget: image, required: false, hint: "Mejor horizontal. Se achica sola. Usa JPG o PNG (las fotos .heic del iPhone no se ven en la web)." }
+              - { name: cuerpo, label: Texto, widget: markdown }
+              - name: id
+                label: "Dirección de la noticia (opcional)"
+                widget: string
+                required: false
+                hint: "Ej.: taller-conflictividad-la-serena. Si lo dejas vacío, se arma con la fecha y el título. No la cambies después de publicar, porque los enlaces ya compartidos dejarían de funcionar."
+
+  - name: publicaciones
+    label: Publicaciones
+    files:
+      - name: publicaciones
+        label: Publicaciones y recursos
+        file: data/publicaciones.json
+        format: json
+        fields:
+          - name: publicaciones
+            label: Publicaciones
+            label_singular: publicación
+            widget: list
+            root: true
+            summary: "{{fields.destacada | ternary('⭐ ', '')}}{{fields.titulo}}"
+            fields:
+              - { name: titulo, label: Título, widget: string }
+              - { name: tipo, label: "Tipo (Guía, Manual, Informe…)", widget: string, required: false }
+              - { name: descripcion, label: Descripción, widget: text, required: false }
+              - { name: archivo, label: "PDF (opcional)", widget: file, required: false, media_folder: /docs, public_folder: /docs }
+              - { name: enlace, label: "Enlace (si no subes PDF)", widget: string, required: false, hint: "Una dirección https://… o #contacto para que pidan el documento." }
+              - { name: accion, label: "Texto del botón", widget: string, required: false, hint: "Ej.: Descargar, Solicitar, Ver más." }
+              - { name: destacada, label: "⭐ Destacada (tarjeta grande)", widget: boolean, required: false, default: false }
+              - { name: id, label: id, widget: hidden, required: false }
+
+  - name: sitio
+    label: Portada y contacto
+    files:
+      - name: sitio
+        label: Portada, cifras, Observatorio y contacto
+        file: data/sitio.json
+        format: json
+        fields:
+          - name: portada
+            label: Portada
+            widget: object
+            fields:
+              - { name: titulo, label: "Título principal", widget: string }
+              - { name: texto, label: "Texto bajo el título", widget: text }
+          - name: cifras
+            label: "Cifras (franja vino)"
+            label_singular: cifra
+            widget: list
+            summary: "{{fields.numero}} · {{fields.texto}}"
+            fields:
+              - { name: numero, label: Número, widget: string }
+              - { name: texto, label: "Qué mide", widget: string }
+          - name: observatorio
+            label: Observatorio
+            widget: object
+            fields:
+              - { name: corte, label: "Frase del corte actual", widget: text }
+              - { name: ejes, label: "Ejes temáticos", label_singular: eje, widget: list, field: { name: eje, label: Eje, widget: string } }
+          - name: autoridades
+            label: "Autoridades en seguimiento"
+            label_singular: autoridad
+            widget: list
+            summary: "{{fields.nombre}} · {{fields.cargo}}"
+            fields:
+              - { name: nombre, label: Nombre, widget: string }
+              - { name: cargo, label: Cargo, widget: string }
+          - name: contacto
+            label: "Contacto y redes"
+            widget: object
+            fields:
+              - { name: correo, label: Correo, widget: string }
+              - { name: ubicacion, label: Ubicación, widget: string }
+              - { name: instagram, label: Instagram, widget: string, required: false }
+              - { name: facebook, label: Facebook, widget: string, required: false }
+              - { name: x, label: X, widget: string, required: false }
