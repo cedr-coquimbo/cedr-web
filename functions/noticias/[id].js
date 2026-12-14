@@ -30,11 +30,25 @@ export async function onRequestGet({ request, params, env }) {
   const canonical = url.origin + '/noticias/' + id;
   const title = n.titulo + ' · CEDR';
   const desc = n.resumen || plain(n.cuerpo).slice(0, 180);
+  /* Imagen para la vista previa (WhatsApp lee mejor JPG livianos y direcciones sin tildes):
+     1) si existe una copia .jpg junto a la foto, se usa esa;
+     2) si la foto es .webp, se pide a Cloudflare una versión JPG (si la función está activada);
+     3) si no hay foto, la imagen del Centro. */
   let img = String(n.imagen || '').trim();
-  if (img && !/^https?:/i.test(img)) img = url.origin + (img.startsWith('/') ? '' : '/') + img;
+  let ogImg = url.origin + '/assets/og-cedr.jpg', ogW = 1200, ogH = 630;
+  if (img && /^https?:/i.test(img)) { ogImg = encodeURI(decodeURI(img)); ogW = ogH = 0; }
+  else if (img) {
+    const path = encodeURI(decodeURI((img.startsWith('/') ? '' : '/') + img));
+    img = url.origin + path; ogImg = img; ogW = ogH = 0;
+    if (/\.webp$/i.test(path)) {
+      const jpg = path.replace(/\.webp$/i, '.jpg');
+      const has = await env.ASSETS.fetch(new URL(jpg, url), { method: 'HEAD' }).then(r => r.ok && /image/.test(r.headers.get('content-type') || '')).catch(() => false);
+      ogImg = url.origin + (has ? jpg : '/cdn-cgi/image/width=1200,quality=80,format=jpeg' + path);
+    }
+  }
   const ld = {
     '@context': 'https://schema.org', '@type': 'NewsArticle', headline: n.titulo, description: desc,
-    datePublished: n.fecha || undefined, image: img ? [img] : undefined, mainEntityOfPage: canonical,
+    datePublished: n.fecha || undefined, image: [ogImg], mainEntityOfPage: canonical,
     author: { '@type': 'Organization', name: n.autor || 'Centro de Estudios para el Desarrollo Regional' },
     publisher: { '@type': 'Organization', name: 'Centro de Estudios para el Desarrollo Regional', logo: { '@type': 'ImageObject', url: url.origin + '/assets/logo-color.png' } },
   };
@@ -46,16 +60,21 @@ export async function onRequestGet({ request, params, env }) {
     '<meta property="og:title" content="' + esc(n.titulo) + '">' +
     '<meta property="og:description" content="' + esc(desc) + '">' +
     '<meta property="og:url" content="' + esc(canonical) + '">' +
-    (img ? '<meta property="og:image" content="' + esc(img) + '">' : '') +
+    '<meta property="og:image" content="' + esc(ogImg) + '">' +
+    '<meta property="og:image:secure_url" content="' + esc(ogImg) + '">' +
+    '<meta property="og:image:type" content="image/jpeg">' +
+    (ogW ? '<meta property="og:image:width" content="' + ogW + '"><meta property="og:image:height" content="' + ogH + '">' : '') +
+    '<meta property="og:image:alt" content="' + esc(n.titulo) + '">' +
     (n.fecha ? '<meta property="article:published_time" content="' + esc(n.fecha) + '">' : '') +
-    '<meta name="twitter:card" content="' + (img ? 'summary_large_image' : 'summary') + '">' +
+    '<meta name="twitter:card" content="summary_large_image">' +
     '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\' + 'u003c') + '</script>';
   const body = String(n.cuerpo || '').replace(/\r/g, '').split(/\n{2,}/).map(plain).filter(Boolean).map(p => '<p>' + esc(p) + '</p>').join('');
 
   const out = new HTMLRewriter()
     .on('title', { element: e => e.setInnerContent(title) })
     .on('meta[name="description"]', { element: e => e.setAttribute('content', desc) })
-    .on('head', { element: e => e.append(head, { html: true }) })
+    .on('meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"]', { element: e => e.remove() })
+    .on('meta[charset]', { element: e => e.after(head, { html: true }) })
     .on('#v-list', { element: e => e.setAttribute('hidden', '') })
     .on('#v-art', { element: e => e.removeAttribute('hidden') })
     .on('#a-title', { element: e => e.setInnerContent(n.titulo) })
