@@ -10,13 +10,14 @@
   /* Solo enlaces web o rutas del propio sitio. */
   const safeUrl = u => { u = String(u || '').trim(); return /^(https?:\/\/|\/|\.\/|[a-z0-9_-]+\/|#)/i.test(u) && !/^javascript:/i.test(u) ? u : ''; };
 
-  /* Markdown sencillo (lo que escribe el panel): títulos, negrita, cursiva,
+  /* Markdown sencillo (lo que escribe el panel): títulos, negrita, cursiva, ==resaltado==,
      enlaces, imágenes, listas, citas y saltos de línea. */
   const inline = t => esc(t)
     .replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g, (m, alt, url) => { const u = safeUrl(url.replace(/&amp;/g, '&')); return u ? '<img src="' + esc(u) + '" alt="' + alt + '" loading="lazy">' : ''; })
     .replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g, (m, txt, url) => { const u = safeUrl(url.replace(/&amp;/g, '&')); return u ? '<a href="' + esc(u) + '" rel="noopener">' + txt + '</a>' : txt; })
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/(\*\*|__)(.+?)\1/g, '<strong>$2</strong>')
+    .replace(/==(?!\s)(.+?)==/g, '<mark>$1</mark>')
     .replace(/(^|[^*\w])\*(?!\s)(.+?)\*(?!\*)/g, '$1<em>$2</em>')
     .replace(/(^|[^_\w])_(?!\s)(.+?)_(?!\w)/g, '$1<em>$2</em>')
     .replace(/\\([\\`*_{}\[\]()#+\-.!>])/g, '$1');
