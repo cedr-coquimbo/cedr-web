@@ -1,32 +1,35 @@
 [
   {
-    "id": "2026-12-14-taller-leyendo-la-conflictividad-social",
     "titulo": "Taller «Leyendo la conflictividad social» con organizaciones de La Serena",
+    "borrador": false,
     "fecha": "2026-12-14",
     "categoria": "Noticia",
     "autor": "Centro de Estudios para el Desarrollo Regional",
     "resumen": "Junto al ICAL y la Fundación Rosa Luxemburgo, compartimos con dirigentes y dirigentas de La Serena cómo se elabora el Índice Mensual de Conflictividad Social.",
+    "imagen": "/img/noticias/el-instituto-de-ciencias-alejandro-lipschutz-ical-junto-a-la-fundación-rosa-luxemburgo-y-el-8.webp",
     "cuerpo": "El Instituto de Ciencias Alejandro Lipschutz (ICAL), junto a la Fundación Rosa Luxemburgo y el Centro de Estudios para el Desarrollo Regional (CEDR) de la Región de Coquimbo, en articulación con el Comité Comunal de La Serena, realizó un taller dirigido a organizaciones sociales territoriales, culturales y medioambientales, con la participación de dirigentes y dirigentas de la comuna.\n\nLa instancia permitió conocer cómo se elabora el **Índice Mensual de Conflictividad Social** y compartir herramientas analíticas y metodológicas para comprender el contexto social y político que estamos viviendo.\n\n> Un espacio de aprendizaje e intercambio para fortalecer la formación y la reflexión colectiva de las organizaciones sociales.\n\nAgradecemos a cada organización que fue parte de esta jornada.",
-    "imagen": "img/noticias/taller-conflictividad.jpg"
+    "id": "2026-12-14-taller-leyendo-la-conflictividad-social"
   },
   {
-    "id": "2026-12-10-presentamos-brujula-vecinal",
     "titulo": "Presentamos Brújula Vecinal, nuestra escuela para dirigentes y organizaciones",
+    "borrador": false,
     "fecha": "2026-12-10",
     "categoria": "Noticia",
     "autor": "Centro de Estudios para el Desarrollo Regional",
     "resumen": "Un programa comunitario de tres etapas y nueve pasos para que juntas de vecinos y dirigencias sociales pasen de comprender su territorio a transformarlo.",
+    "imagen": "",
     "cuerpo": "El Centro de Estudios para el Desarrollo Regional presenta **Brújula Vecinal**, una escuela breve y práctica para dirigentes y organizaciones sociales de la Región de Coquimbo.\n\nEl programa toma un método de trabajo comunitario ya validado en distintos territorios de Latinoamérica y lo adapta para funcionar en pocas sesiones, con productos concretos al cierre de cada proceso.\n\n## Tres etapas, nueve pasos\n\n- **Comprender su territorio:** mirar la realidad, el poder y la participación.\n- **Fortalecer su organización:** comunidad, territorio y comunicación.\n- **Actuar con estrategia:** conocimiento propio, organización y plan de acción.\n\n## Un piloto de 15 semanas\n\nLa propuesta considera trabajar con 6 a 10 juntas de vecinos o dirigencias sociales por comuna. Cada organización termina el proceso con su propio **Plan de Acción Vecinal** y lo presenta ante la comunidad y la autoridad en un cierre público.\n\n> Démosle una brújula a nuestras comunidades.\n\nLos municipios y organizaciones interesadas pueden escribirnos a través del formulario de contacto.",
-    "imagen": ""
+    "id": "2026-12-10-presentamos-brujula-vecinal"
   },
   {
-    "id": "2026-12-09-observatorio-primer-corte",
     "titulo": "Observatorio de Discurso y Prensa: primer corte con 23 apariciones analizadas",
+    "borrador": false,
     "fecha": "2026-12-09",
     "categoria": "Observatorio",
     "autor": "Observatorio de Discurso y Prensa",
     "resumen": "Entre junio y agosto de 2026 registramos y analizamos 23 apariciones de autoridades regionales en prensa, en torno a la emergencia del sistema frontal y al eje fiscal-legislativo.",
+    "imagen": "",
     "cuerpo": "El Observatorio de Discurso y Prensa del Centro registra cada aparición pública de las autoridades de la región y la analiza en dos niveles: la **cobertura** (medio, alcance, tono) y el **discurso** (cómo se legitima lo que se dice y se hace).\n\nEl primer corte reúne 23 apariciones entre junio y agosto de 2026, en torno a dos ejes:\n\n- La emergencia del sistema frontal de julio de 2026.\n- El eje fiscal-legislativo: megarreforma tributaria, compensaciones municipales, seguridad escolar y fondos de reconstrucción.\n\nEl análisis del discurso usa los marcos de Van Dijk, Fairclough y Van Leeuwen, con atención a las estrategias de legitimación: autorización, racionalización, moralización y mitopoiesis.\n\nPróximamente publicaremos los primeros resultados.",
-    "imagen": ""
+    "id": "2026-12-09-observatorio-primer-corte"
   }
 ]
