@@ -74,7 +74,7 @@ a{color:inherit}p{margin:0 0 1em}img{max-width:100%;display:block}
     <li class="has"><button aria-haspopup="true">Observatorio ▾</button>
       <ul class="sub"><li><a href="#observatorio">Discurso y prensa</a></li><li><a href="#observatorio">Autoridades regionales</a></li><li><a href="#observatorio">Metodología ACD</a></li></ul></li>
     <li><a href="#brujula">Brújula Vecinal</a></li>
-    <li><a href="noticias.html">Noticias</a></li>
+    <li><a href="/noticias">Noticias</a></li>
     <li><a href="#publicaciones">Publicaciones</a></li>
     <li><a href="#nosotros">Nosotros</a></li>
     <li><a class="cta" href="#contacto">Contacto</a></li>
@@ -245,7 +245,7 @@ a{color:inherit}p{margin:0 0 1em}img{max-width:100%;display:block}
 @media(max-width:600px){.cards{grid-template-columns:1fr}}
 </style>
 <section class="band" id="noticias"><div class="wrap">
-  <div class="news-h"><h2>Noticias y columnas</h2><a href="noticias.html">Ver todas</a></div>
+  <div class="news-h"><h2>Noticias y columnas</h2><a href="/noticias">Ver todas</a></div>
   <div class="cards" id="news-cards"><p class="empty">Cargando noticias…</p></div>
 </div></section>
 
@@ -456,7 +456,7 @@ a{color:inherit}p{margin:0 0 1em}img{max-width:100%;display:block}
     <div class="brand"><img src="assets/logo-white.png" alt="CEDR, Centro de Estudios · Desarrollo Regional, Región de Coquimbo" width="320" height="111"><p style="max-width:42ch">Investigación, formación comunitaria y datos abiertos sobre la Región de Coquimbo.</p></div>
     <div><h4>Observatorio</h4><ul><li><a href="#observatorio">Discurso y prensa</a></li><li><a href="#observatorio">Autoridades</a></li><li><a href="#observatorio">Metodología ACD</a></li></ul></div>
     <div><h4>Formación</h4><ul><li><a href="#brujula">Brújula Vecinal</a></li><li><a href="#publicaciones">Manuales y guías</a></li><li><a href="#publicaciones">Fichas de caso</a></li></ul></div>
-    <div><h4>Centro</h4><ul><li><a href="noticias.html">Noticias</a></li><li><a href="#nosotros">Nosotros</a></li><li><a href="#boletin">Boletín</a></li><li><a href="#contacto">Contacto</a></li></ul></div>
+    <div><h4>Centro</h4><ul><li><a href="/noticias">Noticias</a></li><li><a href="#nosotros">Nosotros</a></li><li><a href="#boletin">Boletín</a></li><li><a href="#contacto">Contacto</a></li></ul></div>
   </div>
   <div class="legal"><span>© <span id="yr">2026</span> Centro de Estudios para el Desarrollo Regional · Personalidad jurídica N.º 288143</span><span>Corporación sin fines de lucro · La Serena, Chile</span></div>
 </div></footer>
@@ -569,7 +569,7 @@ a{color:inherit}p{margin:0 0 1em}img{max-width:100%;display:block}
   loadJSON('data/noticias.json','fb-noticias').then(list=>{
     const box=document.getElementById('news-cards');
     const items=(Array.isArray(list)?list:[]).filter(n=>n&&n.titulo&&!n.borrador).sort(byDate).slice(0,3);
-    box.innerHTML=items.length?items.map(n=>{const img=safeUrl(n.imagen);return '<a class="card" href="noticias.html#'+encodeURIComponent(n.id||'')+'"><span class="ph">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':flor)+'</span><span class="meta"><b>'+esc(n.categoria||'Noticia')+'</b> · '+esc(fmtDate(n.fecha))+'</span><h3>'+esc(n.titulo)+'</h3><p>'+esc(n.resumen||'')+'</p></a>'}).join(''):'<p class="empty">Aún no hay noticias publicadas.</p>';
+    box.innerHTML=items.length?items.map(n=>{const img=safeUrl(n.imagen);return '<a class="card" href="/noticias/'+encodeURIComponent(n.id||'')+'"><span class="ph">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':flor)+'</span><span class="meta"><b>'+esc(n.categoria||'Noticia')+'</b> · '+esc(fmtDate(n.fecha))+'</span><h3>'+esc(n.titulo)+'</h3><p>'+esc(n.resumen||'')+'</p></a>'}).join(''):'<p class="empty">Aún no hay noticias publicadas.</p>';
   });
 
   loadJSON('data/sitio.json','fb-sitio').then(d=>{
