@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Noticias · CEDR</title>
 <meta name="description" content="Noticias, columnas y análisis del Centro de Estudios para el Desarrollo Regional, Región de Coquimbo.">
-<link rel="icon" href="assets/favicon.png">
+<link rel="icon" href="/assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
@@ -58,6 +58,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--rosa);outline-offse
 .body li::marker{color:var(--terra)}
 .body blockquote{margin:28px 0;padding:6px 0 6px 22px;border-left:4px solid var(--terra);font:600 22px/1.35 "Familjen Grotesk",sans-serif;color:var(--hi)}
 .body a{color:var(--hi);text-underline-offset:3px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin:30px 0 0}
+.gal a{display:block;border-radius:12px;overflow:hidden;background:var(--blush)}
+.gal img{width:100%;height:auto;transition:transform .2s}
+.gal a:hover img{transform:scale(1.02)}
+.gal figcaption{font-size:13px;color:var(--soft);padding:6px 2px 0}
 .share{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:34px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
 .share button{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--vino);color:#fff;font:600 14px Montserrat,sans-serif;cursor:pointer}
 .empty{color:var(--soft);padding:24px 0}
@@ -70,8 +75,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--rosa);outline-offse
 </head>
 <body>
 <nav class="nav" aria-label="Principal"><div class="wrap">
-  <a class="logo" href="index.html"><img src="assets/flor.png" alt="" width="25" height="52"><span><b>CEDR</b><small>Centro de Estudios · Desarrollo Regional</small></span></a>
-  <div class="links"><a href="index.html#observatorio">Observatorio</a><a href="index.html#brujula">Brújula Vecinal</a><a href="noticias.html" aria-current="page">Noticias</a><a href="index.html#contacto">Contacto</a></div>
+  <a class="logo" href="/"><img src="/assets/flor.png" alt="" width="25" height="52"><span><b>CEDR</b><small>Centro de Estudios · Desarrollo Regional</small></span></a>
+  <div class="links"><a href="/#observatorio">Observatorio</a><a href="/#brujula">Brújula Vecinal</a><a href="/noticias" aria-current="page">Noticias</a><a href="/#contacto">Contacto</a></div>
 </div></nav>
 
 <main>
@@ -85,23 +90,24 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--rosa);outline-offse
 
   <article id="v-art" class="band" hidden>
     <div class="art">
-      <a class="back" href="noticias.html">← Todas las noticias</a>
+      <a class="back" href="/noticias">← Todas las noticias</a>
       <div class="meta" id="a-meta"></div>
       <h1 id="a-title"></h1>
       <p class="lead" id="a-lead"></p>
       <figure class="cover" id="a-cover" hidden style="margin:0 0 28px"></figure>
       <div class="body" id="a-body"></div>
+      <div class="gal" id="a-gal" hidden></div>
       <div class="share"><button type="button" id="copy">Copiar enlace</button><span id="copy-msg" role="status"></span></div>
     </div>
   </article>
 </main>
 
 <footer class="band foot"><div class="wrap">
-  <a href="index.html"><img src="assets/logo-white.png" alt="CEDR, Centro de Estudios · Desarrollo Regional, Región de Coquimbo" width="260" height="90"></a>
+  <a href="/"><img src="/assets/logo-white.png" alt="CEDR, Centro de Estudios · Desarrollo Regional, Región de Coquimbo" width="260" height="90"></a>
   <span>© <span id="yr">2026</span> Centro de Estudios para el Desarrollo Regional · La Serena, Chile</span>
 </div></footer>
 
-<script src="assets/cedr.js"></script>
+<script src="/assets/cedr.js"></script>
 <script>
 {
   const {esc,fmtDate,safeUrl,md,loadJSON,byDate}=window.CEDR;
@@ -114,10 +120,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--rosa);outline-offse
     const cats=['Todas',...new Set(all.map(n=>n.categoria||'Noticia'))];
     $('filters').innerHTML=cats.length>2?cats.map(c=>'<button type="button" aria-pressed="'+(c===cat)+'" data-c="'+esc(c)+'">'+esc(c)+'</button>').join(''):'';
     const items=all.filter(n=>cat==='Todas'||(n.categoria||'Noticia')===cat);
-    $('list').innerHTML=items.length?items.map(n=>{const img=safeUrl(n.imagen);return '<a class="item" href="#'+encodeURIComponent(n.id)+'"><span class="ph">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':flor)+'</span><span><span class="meta"><b>'+esc(n.categoria||'Noticia')+'</b> · '+esc(fmtDate(n.fecha))+(n.autor?' · '+esc(n.autor):'')+'</span><h2>'+esc(n.titulo)+'</h2><p>'+esc(n.resumen||'')+'</p></span></a>'}).join(''):'<p class="empty">Aún no hay noticias publicadas.</p>';
+    $('list').innerHTML=items.length?items.map(n=>{const img=safeUrl(n.imagen);return '<a class="item" href="/noticias/'+encodeURIComponent(n.id)+'"><span class="ph">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':flor)+'</span><span><span class="meta"><b>'+esc(n.categoria||'Noticia')+'</b> · '+esc(fmtDate(n.fecha))+(n.autor?' · '+esc(n.autor):'')+'</span><h2>'+esc(n.titulo)+'</h2><p>'+esc(n.resumen||'')+'</p></span></a>'}).join(''):'<p class="empty">Aún no hay noticias publicadas.</p>';
   }
+  /* Cada noticia vive en /noticias/su-direccion. Los enlaces antiguos con # se redirigen. */
+  function currentId(){const m=/^\/noticias\/([^\/]+)\/?$/.exec(location.pathname);return m?decodeURIComponent(m[1]):''}
   function show(){
-    const id=decodeURIComponent(location.hash.slice(1));
+    const id=currentId();
     const n=id&&all.find(x=>x.id===id);
     $('v-list').hidden=!!n; $('v-art').hidden=!n;
     if(!n){document.title=baseTitle;renderList();return}
@@ -127,13 +135,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--rosa);outline-offse
     $('a-lead').textContent=n.resumen||''; $('a-lead').hidden=!n.resumen;
     const img=safeUrl(n.imagen); $('a-cover').hidden=!img; $('a-cover').innerHTML=img?'<img src="'+esc(img)+'" alt="">':'';
     $('a-body').innerHTML=md(n.cuerpo);
+    const gal=(Array.isArray(n.galeria)?n.galeria:[]).map(g=>typeof g==='string'?{imagen:g}:(g||{})).map(g=>({u:safeUrl(g.imagen),pie:g.pie||''})).filter(g=>g.u);
+    $('a-gal').hidden=!gal.length;
+    $('a-gal').innerHTML=gal.map((g,i)=>'<figure style="margin:0"><a href="'+esc(g.u)+'" target="_blank" rel="noopener"><img src="'+esc(g.u)+'" alt="'+esc(g.pie||('Imagen '+(i+1)+' de '+gal.length))+'" loading="lazy"></a>'+(g.pie?'<figcaption>'+esc(g.pie)+'</figcaption>':'')+'</figure>').join('');
     $('copy-msg').textContent='';
-    window.scrollTo(0,0);
   }
   $('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;renderList()}});
   $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);$('copy-msg').textContent='Enlace copiado.'}catch(e){$('copy-msg').textContent=location.href}});
-  window.addEventListener('hashchange',show);
-  loadJSON('data/noticias.json').then(list=>{all=(Array.isArray(list)?list:[]).filter(n=>n&&n.titulo&&n.id&&!n.borrador).sort(byDate);show()});
+  if(!currentId()&&location.hash.length>1){location.replace('/noticias/'+location.hash.slice(1));}
+  loadJSON('/data/noticias.json').then(list=>{all=(Array.isArray(list)?list:[]).filter(n=>n&&n.titulo&&n.id&&!n.borrador).sort(byDate);show()});
   $('yr').textContent=new Date().getFullYear();
 }
 </script>
