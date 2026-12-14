@@ -421,6 +421,7 @@ a{color:inherit}p{margin:0 0 1em}img{max-width:100%;display:block}
   <form class="nf" id="nf" novalidate>
     <label for="nf-mail">Correo electrónico</label>
     <input id="nf-mail" type="email" placeholder="tu@correo.cl" autocomplete="email" required>
+    <input type="text" id="nf-sitio" name="sitio" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <button class="btn b-vino" type="submit">Suscribirme</button>
     <p class="ok" id="nf-msg" role="status"></p>
   </form>
@@ -443,13 +444,13 @@ a{color:inherit}p{margin:0 0 1em}img{max-width:100%;display:block}
     <p class="lead" style="margin-top:16px">¿Tu organización o municipio quiere implementar Brújula Vecinal o usar los datos del Observatorio? Escríbenos.</p>
     <p class="mail js-mail">contacto@cedr.cl</p>
     <p style="color:var(--soft)" id="s-ubic">La Serena · Región de Coquimbo, Chile</p>
-    <p class="sample" id="s-aviso">Correo y redes de ejemplo: se cambian desde el panel de administración.</p>
   </div>
   <form class="cf" id="cf" novalidate>
     <div><label for="cf-name">Nombre</label><input id="cf-name" autocomplete="name" required></div>
     <div><label for="cf-mail">Correo</label><input id="cf-mail" type="email" autocomplete="email" required></div>
     <div><label for="cf-topic">Motivo</label><select id="cf-topic"><option>Brújula Vecinal en mi comuna</option><option>Datos del Observatorio</option><option>Colaboración o alianza</option><option>Prensa</option><option>Otro</option></select></div>
     <div><label for="cf-msg">Mensaje</label><textarea id="cf-msg" required></textarea></div>
+    <input type="text" id="cf-sitio" name="sitio" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <button class="btn b-vino" type="submit">Enviar mensaje</button>
     <p class="sample" id="cf-out" role="status"></p>
   </form>
@@ -595,7 +596,6 @@ a{color:inherit}p{margin:0 0 1em}img{max-width:100%;display:block}
     if(Array.isArray(O.ejes))document.getElementById('s-ejes').innerHTML=O.ejes.filter(Boolean).map(e=>'<li>'+esc(e)+'</li>').join('');
     if(Array.isArray(d.autoridades)){const bg=['#dc9183','#f3e7e3','#e0896f','#f0b8a8'];document.getElementById('s-auth').innerHTML=d.autoridades.filter(a=>a&&a.nombre).map((a,i)=>{const ini=a.nombre.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();return '<div class="person"><span class="av" style="background:'+bg[i%bg.length]+'">'+esc(ini)+'</span><div><b>'+esc(a.nombre)+'</b><span>'+esc(a.cargo||'')+'</span></div></div>'}).join('')}
     if(C.correo){window.CEDR_MAIL=C.correo;document.querySelectorAll('.js-mail').forEach(el=>el.textContent=C.correo)}
-    document.getElementById('s-aviso').hidden=!!(C.correo&&C.correo!=='contacto@cedr.cl');
     document.querySelectorAll('[data-red]').forEach(a=>{const u=safeUrl(C[a.dataset.red]);if(u)a.href=u;else a.hidden=true});
   });
   loadJSON('data/publicaciones.json','fb-publicaciones').then(list=>{
@@ -619,9 +619,13 @@ a{color:inherit}p{margin:0 0 1em}img{max-width:100%;display:block}
   field.innerHTML=h;
   const okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
   const nf=document.getElementById('nf'),nm=document.getElementById('nf-msg');
-  nf.addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('nf-mail').value.trim();nm.textContent=okMail(v)?'Gracias. Cuando el boletín esté conectado, te llegará a '+v+'.':'Revisa el correo: parece incompleto.'});
+  /* Formularios: se envían al correo del Centro a través de cedr.cl/api (Cloudflare). */
+  const API=location.hostname==='cedr.cl'?'':'https://cedr.cl', t0=Date.now();
+  const fallo=()=>'No se pudo enviar. Inténtalo de nuevo o escríbenos a '+(window.CEDR_MAIL||'contacto@cedr.cl')+'.';
+  const enviar=async(ruta,datos,btn)=>{btn.disabled=true;try{const r=await fetch(API+ruta,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({t:Date.now()-t0},datos))});const j=await r.json().catch(()=>({}));return r.ok&&j.ok?'ok':(j.error||'error')}catch(e){return 'red'}finally{btn.disabled=false}};
+  nf.addEventListener('submit',async e=>{e.preventDefault();const v=document.getElementById('nf-mail').value.trim();if(!okMail(v)){nm.textContent='Revisa el correo: parece incompleto.';return}nm.textContent='Enviando…';const r=await enviar('/api/boletin',{correo:v,sitio:document.getElementById('nf-sitio').value},nf.querySelector('button'));if(r==='ok'){nm.textContent='¡Gracias! Te sumamos al boletín: te llegará a '+v+'.';nf.reset()}else nm.textContent=r==='correo'?'Revisa el correo: parece incompleto.':fallo()});
   const cf=document.getElementById('cf'),co=document.getElementById('cf-out');
-  cf.addEventListener('submit',e=>{e.preventDefault();const n=document.getElementById('cf-name').value.trim(),v=document.getElementById('cf-mail').value.trim(),t=document.getElementById('cf-msg').value.trim();co.textContent=(!n||!okMail(v)||!t)?'Completa nombre, un correo válido y el mensaje.':'Formulario de muestra: falta conectarlo a un correo o servicio de formularios. Por ahora escribe a '+(window.CEDR_MAIL||'contacto@cedr.cl')+'.'});
+  cf.addEventListener('submit',async e=>{e.preventDefault();const n=document.getElementById('cf-name').value.trim(),v=document.getElementById('cf-mail').value.trim(),m=document.getElementById('cf-msg').value.trim();if(!n||!okMail(v)||!m){co.textContent='Completa nombre, un correo válido y el mensaje.';return}co.textContent='Enviando…';const r=await enviar('/api/contacto',{nombre:n,correo:v,motivo:document.getElementById('cf-topic').value,mensaje:m,sitio:document.getElementById('cf-sitio').value},cf.querySelector('button'));if(r==='ok'){co.textContent='¡Gracias, '+n+'! Recibimos tu mensaje y te responderemos a '+v+'.';cf.reset()}else co.textContent=r==='correo'?'Revisa el correo: parece incompleto.':fallo()});
   document.getElementById('yr').textContent=new Date().getFullYear();
 }
 </script>
