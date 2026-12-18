@@ -253,10 +253,83 @@ async function modExportar(db) {
   return json({ ok: true, exportado: ahora(), reportes: r.results, precios: p.results, opiniones: o.results });
 }
 
+
+// ---------- datos automáticos (sin base de datos, con caché) ----------
+async function conCache(ctx, clave, segundos, generar) {
+  const cache = caches.default;
+  const key = new Request('https://cache.nexos.cedr.cl/' + clave);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const data = await generar();
+  const res = new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=' + segundos } });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+const RUMBOS = { N: 'N', NNE: 'NNE', NE: 'NE', ENE: 'ENE', E: 'E', ESE: 'ESE', SE: 'SE', SSE: 'SSE', S: 'S', SSW: 'SSO', SW: 'SO', WSW: 'OSO', W: 'O', WNW: 'ONO', NW: 'NO', NNW: 'NNO' };
+function lugarES(t) {
+  return String(t || '').replace(/^(\d+) km ([NSEW]{1,3}) of (.+?)(, Chile)?$/, (m, km, r, l) => `${km} km al ${RUMBOS[r] || r} de ${l}`).replace(/, Chile$/, '');
+}
+
+async function sismos() {
+  const desde = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
+  const u = 'https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&orderby=time&minmagnitude=2.5&minlatitude=-32.4&maxlatitude=-28.9&minlongitude=-72.6&maxlongitude=-69.7&starttime=' + desde;
+  const r = await fetch(u, { cf: { cacheTtl: 300 } });
+  if (!r.ok) throw new Error('USGS ' + r.status);
+  const d = await r.json();
+  return {
+    ok: true, fuente: 'Servicio Geológico de EE.UU. (USGS)', actualizado: ahora(),
+    sismos: d.features.slice(0, 50).map(f => ({ mag: f.properties.mag, lugar: lugarES(f.properties.place), hora: new Date(f.properties.time).toISOString(), lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], prof: Math.round(f.geometry.coordinates[2]), url: f.properties.url }))
+  };
+}
+
+const ODEPA = 'https://datos.odepa.gob.cl/api/3/action/';
+async function odepaJSON(accion, params) {
+  const u = new URL(ODEPA + accion);
+  for (const [k, v] of Object.entries(params)) u.searchParams.set(k, typeof v === 'string' ? v : JSON.stringify(v));
+  const r = await fetch(u, { cf: { cacheTtl: 3600 } });
+  if (!r.ok) throw new Error('ODEPA ' + r.status);
+  const d = await r.json();
+  if (!d.success) throw new Error('ODEPA sin éxito');
+  return d.result;
+}
+const num = v => Number(String(v ?? '').replace(',', '.'));
+async function odepa() {
+  const pkg = await odepaJSON('package_show', { id: 'precios-consumidor' });
+  const recursos = pkg.resources.filter(r => r.datastore_active && /(\d{4})/.test(r.name)).map(r => ({ id: r.id, anio: +r.name.match(/(\d{4})/)[1] })).sort((a, b) => b.anio - a.anio);
+  if (!recursos.length) throw new Error('ODEPA sin recursos');
+  let rec = recursos[0];
+  let ult = await odepaJSON('datastore_search', { resource_id: rec.id, filters: { 'ID region': '4' }, sort: '_id desc', limit: '1' });
+  if (!ult.records.length && recursos[1]) { rec = recursos[1]; ult = await odepaJSON('datastore_search', { resource_id: rec.id, filters: { 'ID region': '4' }, sort: '_id desc', limit: '1' }); }
+  const u0 = ult.records[0];
+  if (!u0) throw new Error('ODEPA sin datos de la región');
+  const semana = u0.Semana, anio = u0.Anio;
+  const [act, prev] = await Promise.all([
+    odepaJSON('datastore_search', { resource_id: rec.id, filters: { 'ID region': '4', Anio: anio, Semana: semana }, limit: '3000' }),
+    +semana > 1 ? odepaJSON('datastore_search', { resource_id: rec.id, filters: { 'ID region': '4', Anio: anio, Semana: String(+semana - 1) }, limit: '3000' }) : Promise.resolve({ records: [] })
+  ]);
+  const k = r => r.Sector + '|' + r['Tipo de punto monitoreo'] + '|' + r.Producto;
+  const antes = new Map(prev.records.map(r => [k(r), num(r['Precio promedio'])]));
+  return {
+    ok: true, fuente: 'ODEPA, Ministerio de Agricultura · Precios al consumidor · licencia CC BY',
+    enlace: 'https://datos.odepa.gob.cl/dataset/precios-consumidor', actualizado: ahora(),
+    anio, semana, inicio: u0['Fecha inicio'], termino: u0['Fecha termino'],
+    filas: act.records.map(r => ({ s: r.Sector, t: r['Tipo de punto monitoreo'], g: r.Grupo, p: r.Producto, u: r.Unidad, min: num(r['Precio minimo']), max: num(r['Precio maximo']), prom: Math.round(num(r['Precio promedio'])), antes: antes.has(k(r)) ? Math.round(antes.get(k(r))) : null }))
+  };
+}
+
 export async function onRequest(context) {
   const { request, env, params } = context;
   const ruta = (params.path || []).join('/');
   const url = new URL(request.url);
+  if (request.method === 'GET' && (ruta === 'sismos' || ruta === 'odepa')) {
+    try {
+      return ruta === 'sismos' ? await conCache(context, 'sismos-v1', 600, sismos) : await conCache(context, 'odepa-v1', 21600, odepa);
+    } catch (e) {
+      console.log('nexos-api datos', e && e.message);
+      return err('La fuente no respondió. Intenta más tarde.', 502);
+    }
+  }
   if (!env.DB) return err('La base de datos aún no está conectada.', 503);
   if (request.method === 'POST') {
     const origen = request.headers.get('origin');
