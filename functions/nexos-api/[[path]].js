@@ -355,7 +355,7 @@ export async function onRequest(context) {
       return ruta === 'sismos' ? await conCache(context, 'sismos-v1', 600, sismos) : await conCache(context, 'odepa-v1', 21600, odepa);
     } catch (e) {
       console.log('nexos-api datos', e && e.message);
-      return err('La fuente no respondió. Intenta más tarde.', 502);
+      return json({ ok: false, error: 'La fuente no respondió. Intenta más tarde.', detalle: String(e && e.message || e).slice(0, 200) }, 503);
     }
   }
   if (!env.DB) return err('La base de datos aún no está conectada.', 503);
