@@ -1,5 +1,17 @@
 [
   {
+    "titulo": "Lanzamos NEXOS: La Serena y Coquimbo en un solo lugar",
+    "borrador": false,
+    "fecha": "2026-12-18",
+    "categoria": "Noticia",
+    "autor": "Centro de Estudios para el Desarrollo Regional",
+    "resumen": "El CEDR abre en marcha blanca una plataforma gratuita que reúne farmacias de turno, buses y paradas, tráfico, precios de la semana y alertas con datos oficiales, además de un canal para informar problemas del barrio.",
+    "imagen": "/img/noticias/lanzamos-nexos.jpg",
+    "galeria": [],
+    "cuerpo": "La información que necesitamos para el día a día está repartida en decenas de sitios: la farmacia de turno en uno, el recorrido del bus en otro, los precios de la feria en un tercero. **NEXOS**, el nuevo proyecto del Centro de Estudios para el Desarrollo Regional, la reúne en un solo lugar para La Serena y Coquimbo.\n\n### ¿Qué puedes hacer en NEXOS?\n\n- Ver qué farmacias están de turno hoy, con dirección y teléfono.\n- Encontrar la parada del E01 o E02 más cercana y ver los recorridos en el mapa.\n- Revisar cuánto se demora en este momento recorrer las principales avenidas.\n- Comparar los precios de la semana en ferias, supermercados, carnicerías y panaderías.\n- Consultar sismos recientes, zonas seguras ante tsunami y focos de calor detectados por satélite.\n- Informar un problema de tu barrio y seguir su estado con un código.\n\n### Datos oficiales y abiertos\n\nNEXOS usa datos públicos del Ministerio de Salud, el Ministerio de Transportes, ODEPA, la Municipalidad de La Serena, el Servicio Geológico de EE.UU. y la NASA, entre otras fuentes. Cada dato indica de dónde viene y se actualiza solo.\n\n### Tu voz, con cuidado\n\nLos reportes y precios que envía la comunidad se revisan antes de publicarse. No pedimos datos personales, y todo se rige por una [política de privacidad](https://cedr.cl/nexos/privacidad/) pública.\n\n### Marcha blanca\n\nNEXOS está en etapa piloto. Seguiremos sumando información y gestionando con las instituciones el acceso a nuevos datos, como la ubicación en tiempo real de los buses. Si encuentras un error o tienes una idea, escríbenos a contacto@cedr.cl.\n\n👉 **[Entra a NEXOS](https://cedr.cl/nexos/piloto/)**",
+    "id": "lanzamos-nexos-la-serena-coquimbo"
+  },
+  {
     "titulo": "Cuatro encuestas, un mismo cuadro: siete de cada diez desaprueban a Kast",
     "borrador": false,
     "fecha": "2026-12-15",
