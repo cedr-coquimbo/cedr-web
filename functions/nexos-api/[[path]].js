@@ -314,18 +314,6 @@ async function focos() {
 }
 
 
-// Farmacias de turno (Minsal, datos.gob.cl, CC BY). El servidor del Minsal no permite leerlo desde el navegador (sin CORS).
-async function farmacias() {
-  const r = await fetch('https://midas.minsal.cl/farmacia_v2/WS/getLocalesTurnos.php', { headers: { 'user-agent': 'Mozilla/5.0 (NEXOS CEDR; contacto@cedr.cl)', accept: 'application/json' }, cf: { cacheTtl: 900 } });
-  if (!r.ok) throw new Error('Minsal ' + r.status);
-  const d = JSON.parse((await r.text()).replace(/^\uFEFF/, ''));
-  const t = s => String(s ?? '').replace(/\s+/g, ' ').trim();
-  return {
-    ok: true, fuente: 'Ministerio de Salud (Farmanet)', actualizado: ahora(),
-    farmacias: d.filter(x => String(x.fk_region) === '5').map(x => ({ nombre: t(x.local_nombre), direccion: t(x.local_direccion), comuna: t(x.comuna_nombre), fecha: t(x.fecha), abre: t(x.funcionamiento_hora_apertura).slice(0, 5), cierra: t(x.funcionamiento_hora_cierre).slice(0, 5), tel: t(x.local_telefono), lat: +x.local_lat, lng: +x.local_lng }))
-  };
-}
-
 const ODEPA = 'https://datos.odepa.gob.cl/api/3/action/';
 async function odepaJSON(accion, params) {
   const u = new URL(ODEPA + accion);
@@ -366,10 +354,9 @@ export async function onRequest(context) {
   const { request, env, params } = context;
   const ruta = (params.path || []).join('/');
   const url = new URL(request.url);
-  if (request.method === 'GET' && (ruta === 'sismos' || ruta === 'odepa' || ruta === 'focos' || ruta === 'farmacias')) {
+  if (request.method === 'GET' && (ruta === 'sismos' || ruta === 'odepa' || ruta === 'focos')) {
     try {
       if (ruta === 'focos') return await conCache(context, 'focos-v1', 3600, focos);
-      if (ruta === 'farmacias') return await conCache(context, 'farmacias-v1', 1800, farmacias);
       return ruta === 'sismos' ? await conCache(context, 'sismos-v1', 600, sismos) : await conCache(context, 'odepa-v1', 21600, odepa);
     } catch (e) {
       console.log('nexos-api datos', e && e.message);
