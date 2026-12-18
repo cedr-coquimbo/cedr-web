@@ -88,6 +88,7 @@ a{color:inherit}p{margin:0 0 1em}img{max-width:100%;display:block}
     <li class="has"><button aria-haspopup="true">Observatorio ▾</button>
       <ul class="sub"><li><a href="#observatorio">Discurso y prensa</a></li><li><a href="#observatorio">Autoridades regionales</a></li><li><a href="#observatorio">Metodología ACD</a></li></ul></li>
     <li><a href="#brujula">Brújula Vecinal</a></li>
+    <li><a class="nxlink" href="/nexos/piloto/">NEXOS</a></li>
     <li><a href="/noticias">Noticias</a></li>
     <li><a href="#publicaciones">Publicaciones</a></li>
     <li><a href="#nosotros">Nosotros</a></li>
@@ -357,6 +358,41 @@ a{color:inherit}p{margin:0 0 1em}img{max-width:100%;display:block}
 @media(max-width:900px){.pubs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.pubs{grid-template-columns:1fr}.pub.feat{grid-column:auto}}
 </style>
+<style>
+.nxb{background:linear-gradient(125deg,#102b3e 0%,#0b4f57 60%,#087e79 100%);color:#e6f4f2}
+.nxb .nxhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;margin-bottom:34px}
+.nxb .kick{display:inline-block;font:600 13px Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#62c9b7;margin-bottom:10px}
+.nxb h2{font-size:clamp(44px,6vw,76px);color:#fff;line-height:.95;margin:0}
+.nxb .lead{font-size:clamp(17px,1.5vw,20px);max-width:56ch;margin:16px 0 0;color:#cfe9e5}
+.nxb .acts{display:flex;gap:12px;flex-wrap:wrap}
+.nxb .b-nx{background:#62c9b7;color:#102b3e}.nxb .b-nl{border-color:#62c9b7;color:#fff;background:transparent}
+.nxgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.nxgrid a{display:flex;gap:14px;align-items:flex-start;background:#ffffff12;border:1px solid #ffffff2e;border-radius:18px;padding:18px;color:#fff;text-decoration:none;transition:background .15s,transform .15s}
+.nxgrid a:hover{background:#ffffff22;transform:translateY(-2px)}
+.nxgrid .ic{font-size:30px;line-height:1}
+.nxgrid b{display:block;font:700 18px "Familjen Grotesk",sans-serif;margin-bottom:4px}
+.nxgrid span{font-size:14px;color:#cfe9e5}
+.nxb .nota{font-size:13px;color:#a7d8d0;margin-top:22px}
+.menu a.nxlink{background:#087e79;color:#fff!important;border-radius:999px;padding:6px 14px}
+@media(max-width:900px){.nxb .nxhead{grid-template-columns:1fr}.nxgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.nxgrid{grid-template-columns:1fr}}
+</style>
+<section class="band nxb" id="nexos"><div class="wrap" style="display:block">
+  <div class="nxhead">
+    <div><span class="kick">Nuevo · piloto en La Serena y Coquimbo</span><h2>NEXOS</h2>
+      <p class="lead">Tu ciudad en un solo lugar: farmacias de turno, buses y paradas, tráfico, precios de la semana y alertas, con datos oficiales que se actualizan solos. Y un canal para contar lo que pasa en tu barrio.</p></div>
+    <div class="acts"><a class="btn b-nx" href="/nexos/piloto/">Abrir NEXOS</a><a class="btn b-nl" href="/nexos/">Conoce el proyecto</a></div>
+  </div>
+  <div class="nxgrid">
+    <a href="/nexos/piloto/#farmacias"><span class="ic">💊</span><span><b>Farmacias de turno</b><span>Cuáles están abiertas hoy, con dirección y teléfono.</span></span></a>
+    <a href="/nexos/piloto/#buses"><span class="ic">🚌</span><span><b>Buses E01 y E02</b><span>Las 166 paradas, la más cercana a ti y los recorridos en el mapa.</span></span></a>
+    <a href="/nexos/piloto/#trafico"><span class="ic">🚦</span><span><b>Tráfico ahora</b><span>Cuánto se demora hoy recorrer las principales avenidas.</span></span></a>
+    <a href="/nexos/piloto/#precios"><span class="ic">🛒</span><span><b>Precios de la semana</b><span>Dónde están más baratos frutas, verduras, carnes y pan.</span></span></a>
+    <a href="/nexos/piloto/#mapa"><span class="ic">🌊</span><span><b>Emergencias</b><span>Sismos, zonas seguras ante tsunami y focos de calor por satélite.</span></span></a>
+    <a href="/nexos/piloto/#reportar"><span class="ic">📢</span><span><b>Informa un problema</b><span>Luminarias, veredas, transporte: lo revisamos y le damos seguimiento.</span></span></a>
+  </div>
+  <p class="nota">Piloto en marcha blanca. Fuentes: Ministerio de Salud, Ministerio de Transportes, ODEPA, USGS, NASA y Municipalidad de La Serena, entre otras. Lo que envíes se publica solo después de una revisión del CEDR.</p>
+</div></section>
 <section class="band" id="publicaciones"><div class="wrap">
   <h2>Publicaciones y recursos</h2>
   <div class="pubs" id="pubs"></div>

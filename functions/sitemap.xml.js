@@ -11,6 +11,8 @@ export async function onRequestGet({ request, env }) {
   const urls = [
     { loc: url.origin + '/', lastmod: last },
     { loc: url.origin + '/noticias', lastmod: last },
+    { loc: url.origin + '/nexos/' },
+    { loc: url.origin + '/nexos/piloto/' },
     ...items.map(o => ({ loc: url.origin + '/noticias/' + idOf(o), lastmod: String(o.fecha || '').slice(0, 10) })),
   ];
   const body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /nexos/moderar/
+Disallow: /nexos-api/
 
 Sitemap: https://cedr.cl/sitemap.xml
