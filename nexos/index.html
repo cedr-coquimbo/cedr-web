@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXOS · Inteligencia social y territorial · CEDR</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="NEXOS, proyecto del Centro de Estudios para el Desarrollo Regional: una plataforma para conectar personas, información y territorio. Piloto en La Serena.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CEDR · Centro de Estudios para el Desarrollo Regional">
+<meta property="og:locale" content="es_CL">
+<meta property="og:title" content="NEXOS · Conectar personas, información y territorio">
+<meta property="og:description" content="Proyecto del CEDR para reunir información verificable y experiencias ciudadanas en un espacio común. Piloto en La Serena.">
+<meta property="og:url" content="https://cedr.cl/nexos/">
+<meta property="og:image" content="https://cedr.cl/assets/og-cedr.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1c0811);--blush:light-dark(#f3e7e3,#2a0f1c);--ink:light-dark(#2b0a19,#f3e7e3);--soft:light-dark(#6b4a55,#cdb3b9);--line:light-dark(#ead8d3,#43202f);--vino:#48142b;--vino2:#2e0b1b;--terra:#a7462f;--rosa:#dc9183;--hi:light-dark(#a7462f,#e8a08f);
+--nx:#102b3e;--nx2:#087e79;--nx3:#62c9b7;--nxbg:light-dark(#eef5f4,#0f2228);--nxline:light-dark(#d3e4e2,#23434a);--nxhi:light-dark(#087e79,#62c9b7)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk",system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}img{max-width:100%;display:block}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(44px,6vw,84px);padding-inline:max(5vw,16px)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--rosa);outline-offset:3px}
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 93%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo img{height:52px;width:auto}
+.logo b{font:700 26px/1 "Familjen Grotesk",sans-serif;display:block}
+.logo small{display:block;font-size:11px;font-weight:600;color:var(--soft);line-height:1.3;margin-top:3px}
+.links{display:flex;gap:4px;flex-wrap:wrap}
+.links a{padding:10px 12px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px}
+.links a:hover{background:var(--blush)}
+@media(max-width:700px){.logo small{display:none}.links a{padding:8px}}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;font:600 15px Montserrat,sans-serif;text-decoration:none;border:2px solid transparent;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.b-mint{background:var(--nx3);color:var(--nx)}
+.b-line{border-color:rgba(255,255,255,.55);color:#fff}
+.kicker{display:inline-block;font:700 12px/1 Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.sec-h{display:grid;gap:12px;margin-bottom:34px;max-width:62ch}
+.sec-h .kicker{color:var(--nxhi)}
+.sec-h h2{font-size:clamp(30px,4vw,46px)}
+.sec-h p{color:var(--soft);font-size:17px}
+
+.hero{background:linear-gradient(125deg,var(--nx) 0%,#0d4650 55%,var(--nx2) 100%);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero .kicker{color:var(--nx3)}
+.hero h1{font-size:clamp(56px,9vw,112px);letter-spacing:.04em;margin:14px 0 6px}
+.hero .sub{font:600 clamp(19px,2.2vw,24px)/1.3 "Familjen Grotesk",sans-serif;color:#cfe9e5}
+.hero .lead{font-size:clamp(18px,1.8vw,21px);margin:22px 0 30px;max-width:46ch}
+.hero .acts{display:flex;gap:12px;flex-wrap:wrap}
+.hero svg{width:100%;max-width:440px;justify-self:center}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.hero svg{max-width:300px}}
+
+.need{background:var(--nxbg)}
+.need .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:40px;align-items:start}
+.need blockquote{margin:0;font:600 clamp(26px,3.2vw,38px)/1.2 "Familjen Grotesk",sans-serif;color:var(--nxhi)}
+.need p{font-size:18px;margin-bottom:14px}
+@media(max-width:820px){.need .wrap{grid-template-columns:1fr}}
+
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.goal{border-top:4px solid var(--nx2);padding:20px 4px 0}
+.goal b{display:block;font:700 13px Montserrat,sans-serif;color:var(--nxhi);letter-spacing:.08em}
+.goal h3{font-size:28px;margin:6px 0 8px}
+.goal p{color:var(--soft)}
+
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.svc article{background:var(--nxbg);border:1px solid var(--nxline);border-radius:18px;padding:24px}
+.svc .ic{width:44px;height:44px;border-radius:12px;background:var(--nx);display:grid;place-items:center;margin-bottom:14px}
+.svc .ic svg{width:24px;height:24px}
+.svc h3{font-size:22px;margin-bottom:6px}
+.svc p{color:var(--soft);font-size:15px}
+.svc small{display:block;margin-top:10px;font-size:12.5px;color:var(--nxhi);font-weight:600}
+
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;counter-reset:f;list-style:none;padding:0;margin:0}
+.flow li{position:relative;padding:22px 18px 0 0;border-top:3px solid var(--nx2)}
+.flow li::before{counter-increment:f;content:counter(f);position:absolute;top:-17px;left:0;width:32px;height:32px;border-radius:50%;background:var(--nx);color:#fff;display:grid;place-items:center;font:700 14px Montserrat,sans-serif}
+.flow h3{font-size:19px;margin:8px 0 6px}
+.flow p{font-size:14.5px;color:var(--soft)}
+@media(max-width:900px){.flow{grid-template-columns:1fr;gap:28px}.flow li{border-top:0;border-left:3px solid var(--nx2);padding:0 0 0 26px}.flow li::before{left:-17px;top:0}}
+.sources{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 0;padding:0;list-style:none}
+.sources li{border:1px solid var(--nxline);border-radius:999px;padding:6px 14px;font-size:14px}
+.sources li b{color:var(--nxhi)}
+
+.road{display:grid;gap:10px}
+.road .row{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:center}
+.road .lab{font-weight:600;font-size:15px}
+.road .lab small{display:block;color:var(--soft);font-weight:500;font-size:13px}
+.road .track{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;height:34px}
+.road .track span{background:var(--nxbg);border-radius:6px}
+.road .track i{border-radius:8px;background:linear-gradient(90deg,var(--nx),var(--nx2))}
+.road .weeks{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;font-size:12px;color:var(--soft)}
+.road .weeks div{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;text-align:center}
+.road .note{margin-top:14px;font-size:14px;color:var(--soft)}
+@media(max-width:700px){.road .row,.road .weeks{grid-template-columns:1fr;gap:6px}.road .weeks>span{display:none}}
+
+.state{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.state article{border-radius:18px;padding:26px}
+.state .ok{background:var(--nxbg);border:1px solid var(--nxline)}
+.state .todo{background:var(--blush);border:1px solid var(--line)}
+.state h3{font-size:24px;margin-bottom:12px}
+.state ul{margin:0;padding-left:1.2em}
+.state li{margin-bottom:6px}
+.state .ok li::marker{color:var(--nx2)}
+.state .todo li::marker{color:var(--terra)}
+
+.princ{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px}
+.princ h3{font-size:21px;margin-bottom:6px}
+.princ p{color:var(--soft);font-size:15px}
+
+.demo{background:var(--nx);color:#fff;border-radius:24px;padding:clamp(28px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.4fr) auto;gap:28px;align-items:center}
+.demo h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:10px}
+.demo p{color:#cfe9e5}
+.demo ul{margin:14px 0 0;padding-left:1.2em;color:#cfe9e5;font-size:14.5px}
+@media(max-width:760px){.demo{grid-template-columns:1fr}}
+.cedr{font-size:14px;color:var(--soft);margin-top:26px;max-width:70ch}
+
+.foot{background:var(--vino2);color:#e0c6cc;font-size:14px}
+.foot .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.foot img{width:min(260px,100%);height:auto}
+.foot a{text-decoration:none}.foot a:hover{color:#fff}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Principal"><div class="wrap">
+  <a class="logo" href="/"><img src="/assets/flor.png" alt="" width="25" height="52"><span><b>CEDR</b><small>Centro de Estudios · Desarrollo Regional</small></span></a>
+  <div class="links"><a href="/#observatorio">Observatorio</a><a href="/#brujula">Brújula Vecinal</a><a href="/noticias">Noticias</a><a href="/#contacto">Contacto</a></div>
+</div></nav>
+
+<main>
+<header class="band hero"><div class="wrap">
+  <div>
+    <span class="kicker">Proyecto en desarrollo · Piloto La Serena</span>
+    <h1>NEXOS</h1>
+    <p class="sub">Sistema integrado de inteligencia social y territorial</p>
+    <p class="lead">Conectar personas, información y territorio: lo que pasa en cada barrio, en un solo lugar y con fuentes que se pueden verificar.</p>
+    <div class="acts"><a class="btn b-mint" href="/nexos/demo/">Probar la demostración</a><a class="btn b-line" href="/#contacto">Conversemos</a></div>
+  </div>
+  <svg viewBox="0 0 400 360" role="img" aria-label="Red de puntos conectados sobre un territorio">
+    <g stroke="#62c9b7" stroke-opacity=".45" stroke-width="2" fill="none">
+      <path d="M70 250 L150 170 L250 200 L330 110 M150 170 L190 70 L330 110 M250 200 L300 290 L170 300 L70 250 M190 70 L90 110 L70 250 M250 200 L170 300"/>
+    </g>
+    <g fill="#62c9b7"><circle cx="150" cy="170" r="14"/><circle cx="250" cy="200" r="11"/><circle cx="330" cy="110" r="9"/><circle cx="190" cy="70" r="10"/><circle cx="70" cy="250" r="9"/><circle cx="300" cy="290" r="8"/><circle cx="170" cy="300" r="10"/><circle cx="90" cy="110" r="7"/></g>
+    <g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"><circle cx="150" cy="170" r="26"/><circle cx="150" cy="170" r="40" stroke-opacity=".3"/></g>
+    <circle cx="150" cy="170" r="5" fill="#fff"/>
+  </svg>
+</div></header>
+
+<section class="band need" aria-labelledby="h-need"><div class="wrap">
+  <div><span class="kicker" style="color:var(--nxhi)">Propósito y necesidad</span><h2 id="h-need" style="font-size:clamp(30px,4vw,46px);margin:12px 0 18px">¿Por qué NEXOS?</h2><blockquote>De información dispersa a conocimiento útil.</blockquote></div>
+  <div>
+    <p>La información de la vida cotidiana está repartida entre instituciones, empresas y redes sociales: un corte de agua se anuncia en un sitio, un desvío de buses en otro, y lo que vive cada barrio rara vez queda registrado en alguna parte.</p>
+    <p>NEXOS reúne <b>información verificable</b> y <b>experiencias ciudadanas</b> en un espacio común. Parte en La Serena y está pensado para crecer a toda la Región de Coquimbo.</p>
+  </div>
+</div></section>
+
+<section class="band" aria-labelledby="h-obj"><div class="wrap">
+  <div class="sec-h"><span class="kicker">Objetivos</span><h2 id="h-obj">Conocer, escuchar, informar y dar seguimiento</h2></div>
+  <div class="goals">
+    <div class="goal"><b>01</b><h3>Conocer</h3><p>Georreferenciar problemas y servicios para ver el territorio tal como es.</p></div>
+    <div class="goal"><b>02</b><h3>Escuchar</h3><p>Recopilar necesidades y percepciones de quienes viven cada sector.</p></div>
+    <div class="goal"><b>03</b><h3>Informar</h3><p>Integrar información institucional y económica útil para el día a día.</p></div>
+    <div class="goal"><b>04</b><h3>Dar seguimiento</h3><p>Seguir las respuestas y generar conocimiento que oriente decisiones.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0" aria-labelledby="h-svc"><div class="wrap">
+  <div class="sec-h"><span class="kicker">Servicios para la ciudadanía</span><h2 id="h-svc">Una plataforma para la vida cotidiana</h2></div>
+  <div class="svc">
+    <article><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#62c9b7" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg></div><h3>Reportes y seguimiento</h3><p>Informar una situación del barrio, opinar, responder encuestas y ver en qué estado va cada caso.</p></article>
+    <article><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#62c9b7" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div><h3>Mapa por barrios</h3><p>Lo que ocurre en cada sector, en un mapa con capas que se pueden filtrar.</p></article>
+    <article><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#62c9b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Agua y electricidad</h3><p>Cortes programados e imprevistos, con la fuente original de cada aviso.</p></article>
+    <article><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#62c9b7" stroke-width="2" stroke-linecap="round"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/></svg></div><h3>Tiempo y emergencias</h3><p>Pronóstico por sector y acceso directo a las alertas oficiales.</p></article>
+    <article><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#62c9b7" stroke-width="2" stroke-linecap="round"><path d="M3 3h2l2.4 12h11L21 7H6.2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg></div><h3>Costo de vida</h3><p>Precios de combustibles, gas, pan y ferias para comparar entre sectores.</p></article>
+    <article><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#62c9b7" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 21l1.5-4M16 21l-1.5-4"/></svg></div><h3>Transporte E01 / E02</h3><p>Recorridos y paraderos de los buses eléctricos; ubicación GPS y tiempos de llegada cuando haya acceso a esos datos.</p><small>GPS y llegadas: sujeto a acceso a datos oficiales</small></article>
+  </div>
+</div></section>
+
+<section class="band need" aria-labelledby="h-flow"><div class="wrap" style="display:block">
+  <div class="sec-h"><span class="kicker">Funcionamiento</span><h2 id="h-flow">Cómo funciona</h2><p>Cada dato que entra conserva su fuente y su fecha, y pasa por revisión antes de publicarse.</p></div>
+  <ol class="flow">
+    <li><h3>Captura autorizada</h3><p>APIs, RSS, archivos y aportes ciudadanos.</p></li>
+    <li><h3>Validación</h3><p>Se revisa y clasifica por tema y sector.</p></li>
+    <li><h3>Ordenar</h3><p>Herramientas de IA para resumir y detectar duplicados.</p></li>
+    <li><h3>Base geográfica</h3><p>Todo queda ubicado en el territorio.</p></li>
+    <li><h3>Publicar</h3><p>Alertas, consultas e indicadores para la comunidad.</p></li>
+  </ol>
+  <ul class="sources" aria-label="Fuentes previstas">
+    <li><b>Movilidad:</b> MTT · Red Regional</li>
+    <li><b>Electricidad:</b> CGE · SEC</li>
+    <li><b>Agua:</b> Aguas del Valle · SISS</li>
+    <li><b>Clima y alertas:</b> SENAPRED · DMC · Open-Meteo</li>
+    <li><b>Precios:</b> CNE · ODEPA</li>
+  </ul>
+</div></section>
+
+<section class="band" aria-labelledby="h-road"><div class="wrap">
+  <div class="sec-h"><span class="kicker">Implementación</span><h2 id="h-road">Un piloto en 10 semanas</h2><p>El plazo depende de que las instituciones y empresas entreguen acceso a sus datos.</p></div>
+  <div class="road">
+    <div class="weeks"><span></span><div><span>S1</span><span>S2</span><span>S3</span><span>S4</span><span>S5</span><span>S6</span><span>S7</span><span>S8</span><span>S9</span><span>S10</span></div></div>
+    <div class="row"><div class="lab">Infraestructura<small>Servidor y base de datos</small></div><div class="track"><i style="grid-column:1/3"></i></div></div>
+    <div class="row"><div class="lab">Migración<small>y automatización</small></div><div class="track"><i style="grid-column:2/6"></i></div></div>
+    <div class="row"><div class="lab">IA y fuentes externas<small>Conexión con instituciones</small></div><div class="track"><i style="grid-column:4/9"></i></div></div>
+    <div class="row"><div class="lab">Pruebas<small>Seguridad y marcha blanca</small></div><div class="track"><i style="grid-column:7/10"></i></div></div>
+    <div class="row"><div class="lab">Publicación<small>y seguimiento</small></div><div class="track"><i style="grid-column:10/11"></i></div></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0" aria-labelledby="h-state"><div class="wrap">
+  <div class="sec-h"><span class="kicker">Estado actual</span><h2 id="h-state">Del prototipo a un servicio permanente</h2></div>
+  <div class="state">
+    <article class="ok"><h3>Ya disponible en el prototipo</h3><ul><li>Interfaz completa con todos los módulos</li><li>Mapas por sector</li><li>Registro de reportes, precios y opiniones (en el propio navegador)</li><li>Procesamiento de comunicados por reglas</li><li>Importación de recorridos y paraderos</li></ul></article>
+    <article class="todo"><h3>Lo que falta</h3><ul><li>Servidor compartido para que los aportes lleguen a todos</li><li>Conexión automática con las fuentes oficiales</li><li>Herramientas de IA conectadas</li><li>Cartografía completa de transporte</li><li>GPS y tiempos de llegada de los buses</li></ul></article>
+  </div>
+</div></section>
+
+<section class="band need" aria-labelledby="h-princ"><div class="wrap" style="display:block">
+  <div class="sec-h"><span class="kicker">Control y sostenibilidad</span><h2 id="h-princ">Una operación verificable y responsable</h2></div>
+  <div class="princ">
+    <div><h3>Fuentes a la vista</h3><p>Cada registro indica de dónde viene y cuándo se publicó. Los datos de terceros se usan solo con acceso autorizado.</p></div>
+    <div><h3>Privacidad</h3><p>Los aportes no piden nombres ni domicilios: la ubicación es aproximada y se usan referencias públicas, como un cruce de calles.</p></div>
+    <div><h3>Moderación</h3><p>Lo que aportan las personas se revisa antes de publicarse, para evitar errores y contenido dañino.</p></div>
+    <div><h3>Salud del sistema</h3><p>Un panel muestra el estado de cada conexión, la antigüedad de los datos y los errores registrados.</p></div>
+  </div>
+</div></section>
+
+<section class="band" aria-labelledby="h-demo"><div class="wrap">
+  <div class="demo">
+    <div>
+      <h2 id="h-demo">Conoce la demostración</h2>
+      <p>Recorre los módulos del prototipo: reportes, mapa, precios, opiniones, alertas y movilidad.</p>
+      <ul><li>Los datos iniciales son ficticios.</li><li>Lo que escribas se guarda solo en tu navegador y no le llega a ninguna institución.</li><li>No es un canal oficial ni de emergencias: ante una emergencia, llama al 131, 132 o 133.</li></ul>
+    </div>
+    <a class="btn b-mint" href="/nexos/demo/">Abrir la demostración</a>
+  </div>
+  <p class="cedr">NEXOS es un proyecto del Centro de Estudios para el Desarrollo Regional, dentro de su área de investigación, ciencia, tecnología e innovación social para el desarrollo. Si tu organización o institución quiere participar o aportar datos, <a href="/#contacto">escríbenos</a>.</p>
+</div></section>
+</main>
+
+<footer class="band foot"><div class="wrap">
+  <a href="/"><img src="/assets/logo-white.png" alt="CEDR, Centro de Estudios · Desarrollo Regional, Región de Coquimbo" width="260" height="90"></a>
+  <span>© 2026 Centro de Estudios para el Desarrollo Regional · La Serena, Chile</span>
+</div></footer>
+</body>
+</html>
