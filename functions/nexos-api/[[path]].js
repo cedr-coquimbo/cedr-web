@@ -1,0 +1,287 @@
+// API de NEXOS (piloto La Serena) · Centro de Estudios para el Desarrollo Regional
+// Rutas públicas:  GET  /nexos-api/publico            datos aprobados para el mapa y los paneles
+//                  GET  /nexos-api/seguimiento?codigo= estado de un reporte por su código
+//                  POST /nexos-api/reporte | /precio | /opinion
+// Moderación:      /nexos-api/mod/...  (cabecera Authorization: Bearer <clave>)
+// Requiere en Cloudflare Pages: binding D1 "DB" y variable secreta "NEXOS_MOD_KEY" (16+ caracteres).
+
+const CATS = ['Seguridad pública','Seguridad vial','Infraestructura urbana','Transporte público','Salud','Educación','Medioambiente','Servicios básicos','Alumbrado público','Economía familiar','Empleo','Vivienda','Espacios públicos','Atención institucional','Comunidad'];
+const SECTORES = ['Las Compañías','Centro','La Pampa','La Antena','La Florida','Avenida del Mar','Cerro Grande','Caleta San Pedro','Algarrobito','Altovalsol'];
+const PRODUCTOS = ['Pan corriente','Tomates','Papas','Gasolina 93','Gas licuado 15 kg','Arroz','Huevos'];
+const IMPACTOS = ['Bajo','Medio','Alto'];
+const ESTADOS = ['Recibido','Clasificado','Verificado','Orientado','Con respuesta','Resuelto'];
+const AV_TIPOS = ['Electricidad','Agua potable','Meteorología','Emergencias','Transporte','Salud','Telecomunicaciones'];
+const AV_CLASES = ['Interrupción imprevista','Corte programado','Emergencia','Alerta','Aviso preventivo','Información'];
+const AV_CANALES = ['Sitio web','Facebook','Instagram','X / Twitter','WhatsApp oficial','Otro canal oficial'];
+const LIMITE_HORA = 8; // envíos por hora y por conexión
+
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS reportes(id TEXT PRIMARY KEY, cat TEXT NOT NULL, sector TEXT NOT NULL, descripcion TEXT NOT NULL, referencia TEXT, impacto TEXT, lat REAL, lng REAL, estado TEXT NOT NULL DEFAULT 'Recibido', moderacion TEXT NOT NULL DEFAULT 'pendiente', nota TEXT, creado TEXT NOT NULL, revisado TEXT, ip_hash TEXT)`,
+  `CREATE TABLE IF NOT EXISTS precios(id TEXT PRIMARY KEY, producto TEXT NOT NULL, monto INTEGER NOT NULL, comercio TEXT NOT NULL, sector TEXT NOT NULL, fecha TEXT NOT NULL, moderacion TEXT NOT NULL DEFAULT 'pendiente', creado TEXT NOT NULL, revisado TEXT, ip_hash TEXT)`,
+  `CREATE TABLE IF NOT EXISTS opiniones(id TEXT PRIMARY KEY, cat TEXT NOT NULL, comentario TEXT, moderacion TEXT NOT NULL DEFAULT 'pendiente', creado TEXT NOT NULL, revisado TEXT, ip_hash TEXT)`,
+  `CREATE TABLE IF NOT EXISTS avisos(id TEXT PRIMARY KEY, tipo TEXT NOT NULL, sector TEXT NOT NULL, clase TEXT NOT NULL, detalle TEXT NOT NULL, inicio TEXT NOT NULL, fin TEXT, emisor TEXT NOT NULL, canal TEXT, fuente TEXT NOT NULL, cerrado INTEGER NOT NULL DEFAULT 0, creado TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS rep_mod ON reportes(moderacion, creado)`,
+  `CREATE INDEX IF NOT EXISTS pre_mod ON precios(moderacion, creado)`,
+  `CREATE INDEX IF NOT EXISTS opi_mod ON opiniones(moderacion, creado)`
+];
+let listo = false;
+async function esquema(db) {
+  if (listo) return;
+  await db.batch(SCHEMA.map(s => db.prepare(s)));
+  listo = true;
+}
+
+const H = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
+const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: H });
+const err = (msg, status = 400) => json({ ok: false, error: msg }, status);
+const ahora = () => new Date().toISOString();
+const txt = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim().slice(0, max);
+const de = (v, lista) => lista.includes(v) ? v : null;
+
+function codigo(prefijo) {
+  const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const b = crypto.getRandomValues(new Uint8Array(7));
+  return prefijo + '-' + Array.from(b, x => a[x % a.length]).join('');
+}
+
+// Datos personales evidentes: se rechazan para proteger a quien escribe y a terceros.
+function datoPersonal(s) {
+  if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(s)) return 'un correo electrónico';
+  if (/(\+?56\s?)?(9[\s.-]?\d{4}[\s.-]?\d{4})\b/.test(s)) return 'un número de teléfono';
+  if (/\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b/.test(s)) return 'un RUT';
+  return null;
+}
+
+async function sha(s) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(d), x => x.toString(16).padStart(2, '0')).join('');
+}
+
+// Control de abuso: huella de la conexión del día (no la IP), borrada a las 24 horas.
+async function controlEnvio(db, request) {
+  const ip = request.headers.get('cf-connecting-ip') || 'sin-ip';
+  const h = await sha('nexos|' + new Date().toISOString().slice(0, 10) + '|' + ip);
+  const limite = new Date(Date.now() - 864e5).toISOString();
+  const hora = new Date(Date.now() - 36e5).toISOString();
+  const rechazo = new Date(Date.now() - 90 * 864e5).toISOString();
+  await db.batch(['reportes', 'precios', 'opiniones'].flatMap(t => [
+    db.prepare(`UPDATE ${t} SET ip_hash=NULL WHERE ip_hash IS NOT NULL AND creado < ?`).bind(limite),
+    db.prepare(`DELETE FROM ${t} WHERE moderacion='rechazado' AND revisado < ?`).bind(rechazo) // rechazados: se borran a los 90 días
+  ]));
+  const r = await db.prepare(`SELECT (SELECT COUNT(*) FROM reportes WHERE ip_hash=?1 AND creado>?2)+(SELECT COUNT(*) FROM precios WHERE ip_hash=?1 AND creado>?2)+(SELECT COUNT(*) FROM opiniones WHERE ip_hash=?1 AND creado>?2) AS n`).bind(h, hora).first();
+  return { h, excedido: (r?.n || 0) >= LIMITE_HORA };
+}
+
+async function leerCuerpo(request) {
+  const ct = request.headers.get('content-type') || '';
+  if (!ct.includes('application/json')) throw new Error('Formato no válido');
+  const t = await request.text();
+  if (t.length > 8000) throw new Error('Mensaje demasiado largo');
+  return JSON.parse(t);
+}
+
+function antiSpam(b) {
+  if (b.sitio) return 'spam';                 // campo trampa
+  if (typeof b.t === 'number' && b.t < 2500) return 'rapido'; // enviado en menos de 2,5 s
+  return null;
+}
+
+async function autorizado(request, env) {
+  const clave = env.NEXOS_MOD_KEY || '';
+  if (clave.length < 16) return { ok: false, res: err('La clave de moderación no está configurada en Cloudflare (mínimo 16 caracteres).', 503) };
+  const m = (request.headers.get('authorization') || '').match(/^Bearer (.+)$/);
+  if (!m) return { ok: false, res: err('Falta la clave de moderación.', 401) };
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([crypto.subtle.digest('SHA-256', enc.encode(m[1])), crypto.subtle.digest('SHA-256', enc.encode(clave))]);
+  if (!crypto.subtle.timingSafeEqual(a, b)) {
+    await new Promise(r => setTimeout(r, 800));
+    return { ok: false, res: err('Clave incorrecta.', 401) };
+  }
+  return { ok: true };
+}
+
+// ---------- rutas públicas ----------
+async function publico(db) {
+  const [rep, pre, votos, av] = await db.batch([
+    db.prepare(`SELECT id, cat, sector, descripcion, referencia, impacto, lat, lng, estado, creado FROM reportes WHERE moderacion='aprobado' ORDER BY creado DESC LIMIT 500`),
+    db.prepare(`SELECT producto, monto, comercio, sector, fecha FROM precios WHERE moderacion='aprobado' ORDER BY fecha DESC LIMIT 500`),
+    db.prepare(`SELECT cat, COUNT(*) AS n FROM opiniones WHERE moderacion<>'rechazado' GROUP BY cat`),
+    db.prepare(`SELECT id, tipo, sector, clase, detalle, inicio, fin, emisor, canal, fuente FROM avisos WHERE cerrado=0 ORDER BY inicio DESC LIMIT 50`)
+  ]);
+  return json({ ok: true, generado: ahora(), reportes: rep.results, precios: pre.results, votos: votos.results, avisos: av.results }, 200);
+}
+
+async function seguimiento(db, url) {
+  const c = txt(url.searchParams.get('codigo'), 20).toUpperCase();
+  if (!/^NX-[A-Z0-9]{7}$/.test(c)) return err('Código no válido.');
+  const r = await db.prepare(`SELECT id, cat, sector, estado, moderacion, creado, revisado FROM reportes WHERE id=?`).bind(c).first();
+  if (!r) return err('No encontramos ese código.', 404);
+  return json({ ok: true, reporte: r });
+}
+
+async function nuevoReporte(db, request) {
+  const b = await leerCuerpo(request);
+  if (antiSpam(b)) return json({ ok: true, id: codigo('NX') });
+  if (!b.consentimiento) return err('Debes aceptar la política de privacidad.');
+  const cat = de(b.cat, CATS), sector = de(b.sector, SECTORES), impacto = de(b.impacto, IMPACTOS) || 'Medio';
+  const descripcion = txt(b.descripcion, 1000), referencia = txt(b.referencia, 160);
+  if (!cat || !sector) return err('Revisa la temática y el sector.');
+  if (descripcion.length < 10) return err('Describe la situación con un poco más de detalle.');
+  const dp = datoPersonal(descripcion + ' ' + referencia);
+  if (dp) return err('Tu texto parece incluir ' + dp + '. Por tu seguridad, quítalo y vuelve a enviar.');
+  let lat = Number(b.lat), lng = Number(b.lng);
+  if (!(Number.isFinite(lat) && Number.isFinite(lng) && lat >= -30.2 && lat <= -29.5 && lng >= -71.5 && lng <= -70.7)) { lat = null; lng = null; }
+  else { lat = Math.round(lat * 1000) / 1000; lng = Math.round(lng * 1000) / 1000; }
+  const { h, excedido } = await controlEnvio(db, request);
+  if (excedido) return err('Recibimos muchos envíos desde tu conexión. Intenta en una hora.', 429);
+  const id = codigo('NX');
+  await db.prepare(`INSERT INTO reportes(id,cat,sector,descripcion,referencia,impacto,lat,lng,creado,ip_hash) VALUES(?,?,?,?,?,?,?,?,?,?)`)
+    .bind(id, cat, sector, descripcion, referencia || null, impacto, lat, lng, ahora(), h).run();
+  return json({ ok: true, id });
+}
+
+async function nuevoPrecio(db, request) {
+  const b = await leerCuerpo(request);
+  if (antiSpam(b)) return json({ ok: true });
+  if (!b.consentimiento) return err('Debes aceptar la política de privacidad.');
+  const producto = de(b.producto, PRODUCTOS), sector = de(b.sector, SECTORES);
+  const monto = Math.round(Number(b.monto)), comercio = txt(b.comercio, 100), fecha = txt(b.fecha, 10);
+  if (!producto || !sector) return err('Revisa el producto y el sector.');
+  if (!(monto > 0 && monto < 1000000)) return err('Revisa el precio.');
+  if (comercio.length < 2) return err('Indica el comercio o feria.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha > ahora().slice(0, 10)) return err('Revisa la fecha.');
+  const { h, excedido } = await controlEnvio(db, request);
+  if (excedido) return err('Recibimos muchos envíos desde tu conexión. Intenta en una hora.', 429);
+  await db.prepare(`INSERT INTO precios(id,producto,monto,comercio,sector,fecha,creado,ip_hash) VALUES(?,?,?,?,?,?,?,?)`)
+    .bind(codigo('PR'), producto, monto, comercio, sector, fecha, ahora(), h).run();
+  return json({ ok: true });
+}
+
+async function nuevaOpinion(db, request) {
+  const b = await leerCuerpo(request);
+  if (antiSpam(b)) return json({ ok: true });
+  if (!b.consentimiento) return err('Debes aceptar la política de privacidad.');
+  const cat = de(b.cat, CATS), comentario = txt(b.comentario, 500);
+  if (!cat) return err('Elige una necesidad.');
+  const dp = datoPersonal(comentario);
+  if (dp) return err('Tu comentario parece incluir ' + dp + '. Quítalo y vuelve a enviar.');
+  const { h, excedido } = await controlEnvio(db, request);
+  if (excedido) return err('Recibimos muchos envíos desde tu conexión. Intenta en una hora.', 429);
+  await db.prepare(`INSERT INTO opiniones(id,cat,comentario,moderacion,creado,ip_hash) VALUES(?,?,?,?,?,?)`)
+    .bind(codigo('OP'), cat, comentario || null, comentario ? 'pendiente' : 'aprobado', ahora(), h).run();
+  return json({ ok: true });
+}
+
+// ---------- moderación ----------
+const TABLAS = { reportes: 'reportes', precios: 'precios', opiniones: 'opiniones' };
+
+async function modListado(db) {
+  const [rp, pp, op, ra, av] = await db.batch([
+    db.prepare(`SELECT id,cat,sector,descripcion,referencia,impacto,lat,lng,estado,moderacion,creado FROM reportes WHERE moderacion='pendiente' ORDER BY creado`),
+    db.prepare(`SELECT id,producto,monto,comercio,sector,fecha,creado FROM precios WHERE moderacion='pendiente' ORDER BY creado`),
+    db.prepare(`SELECT id,cat,comentario,creado FROM opiniones WHERE moderacion='pendiente' ORDER BY creado`),
+    db.prepare(`SELECT id,cat,sector,descripcion,referencia,impacto,estado,nota,creado,revisado FROM reportes WHERE moderacion='aprobado' ORDER BY creado DESC LIMIT 300`),
+    db.prepare(`SELECT * FROM avisos ORDER BY cerrado, inicio DESC LIMIT 100`)
+  ]);
+  return json({ ok: true, reportes: rp.results, precios: pp.results, opiniones: op.results, publicados: ra.results, avisos: av.results });
+}
+
+async function modAccion(db, request) {
+  const b = await leerCuerpo(request);
+  const tabla = TABLAS[b.tabla];
+  const id = txt(b.id, 20);
+  if (!tabla || !id) return err('Solicitud incompleta.');
+  const t = ahora();
+  switch (b.accion) {
+    case 'aprobar':
+    case 'rechazar': {
+      const estado = b.accion === 'aprobar' ? 'aprobado' : 'rechazado';
+      if (tabla === 'reportes' && b.accion === 'aprobar' && typeof b.descripcion === 'string') {
+        const d = txt(b.descripcion, 1000);
+        if (d.length < 5) return err('La descripción quedó vacía.');
+        await db.prepare(`UPDATE reportes SET descripcion=?, referencia=?, moderacion='aprobado', estado=CASE WHEN estado='Recibido' THEN 'Clasificado' ELSE estado END, revisado=? WHERE id=?`)
+          .bind(d, txt(b.referencia, 160) || null, t, id).run();
+      } else if (tabla === 'opiniones' && b.accion === 'rechazar') {
+        // El voto se mantiene; solo se descarta el comentario.
+        await db.prepare(`UPDATE opiniones SET comentario=NULL, moderacion='aprobado', revisado=? WHERE id=?`).bind(t, id).run();
+      } else {
+        await db.prepare(`UPDATE ${tabla} SET moderacion=?, revisado=? WHERE id=?`).bind(estado, t, id).run();
+      }
+      return json({ ok: true });
+    }
+    case 'estado': {
+      if (tabla !== 'reportes') return err('Solo los reportes tienen estado.');
+      const e = de(b.estado, ESTADOS);
+      if (!e) return err('Estado no válido.');
+      await db.prepare(`UPDATE reportes SET estado=?, nota=?, revisado=? WHERE id=?`).bind(e, txt(b.nota, 300) || null, t, id).run();
+      return json({ ok: true });
+    }
+    case 'despublicar':
+      await db.prepare(`UPDATE ${tabla} SET moderacion='rechazado', revisado=? WHERE id=?`).bind(t, id).run();
+      return json({ ok: true });
+    case 'borrar':
+      await db.prepare(`DELETE FROM ${tabla} WHERE id=?`).bind(id).run();
+      return json({ ok: true });
+    default:
+      return err('Acción no válida.');
+  }
+}
+
+async function modAviso(db, request) {
+  const b = await leerCuerpo(request);
+  if (b.cerrar) {
+    await db.prepare(`UPDATE avisos SET cerrado=1 WHERE id=?`).bind(txt(b.cerrar, 20)).run();
+    return json({ ok: true });
+  }
+  const tipo = de(b.tipo, AV_TIPOS), sector = de(b.sector, SECTORES), clase = de(b.clase, AV_CLASES), canal = de(b.canal, AV_CANALES);
+  const detalle = txt(b.detalle, 300), emisor = txt(b.emisor, 100), inicio = txt(b.inicio, 16), fin = txt(b.fin, 16);
+  let fuente;
+  try { const u = new URL(txt(b.fuente, 500)); if (u.protocol !== 'https:') throw 0; fuente = u.href; } catch { return err('La fuente debe ser un enlace https.'); }
+  if (!tipo || !sector || !clase || !detalle || !emisor || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(inicio)) return err('Completa todos los campos obligatorios.');
+  if (fin && (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(fin) || fin < inicio)) return err('Revisa la hora de reposición.');
+  await db.prepare(`INSERT INTO avisos(id,tipo,sector,clase,detalle,inicio,fin,emisor,canal,fuente,creado) VALUES(?,?,?,?,?,?,?,?,?,?,?)`)
+    .bind(codigo('AV'), tipo, sector, clase, detalle, inicio, fin || null, emisor, canal, fuente, ahora()).run();
+  return json({ ok: true });
+}
+
+async function modExportar(db) {
+  const [r, p, o] = await db.batch([
+    db.prepare(`SELECT id,cat,sector,descripcion,referencia,impacto,lat,lng,estado,moderacion,nota,creado,revisado FROM reportes ORDER BY creado`),
+    db.prepare(`SELECT id,producto,monto,comercio,sector,fecha,moderacion,creado FROM precios ORDER BY creado`),
+    db.prepare(`SELECT id,cat,comentario,moderacion,creado FROM opiniones ORDER BY creado`)
+  ]);
+  return json({ ok: true, exportado: ahora(), reportes: r.results, precios: p.results, opiniones: o.results });
+}
+
+export async function onRequest(context) {
+  const { request, env, params } = context;
+  const ruta = (params.path || []).join('/');
+  const url = new URL(request.url);
+  if (!env.DB) return err('La base de datos aún no está conectada.', 503);
+  if (request.method === 'POST') {
+    const origen = request.headers.get('origin');
+    if (origen && origen !== url.origin) return err('Origen no permitido.', 403);
+  }
+  try {
+    await esquema(env.DB);
+    if (ruta.startsWith('mod/')) {
+      const a = await autorizado(request, env);
+      if (!a.ok) return a.res;
+      if (ruta === 'mod/listado' && request.method === 'GET') return modListado(env.DB);
+      if (ruta === 'mod/accion' && request.method === 'POST') return modAccion(env.DB, request);
+      if (ruta === 'mod/aviso' && request.method === 'POST') return modAviso(env.DB, request);
+      if (ruta === 'mod/exportar' && request.method === 'GET') return modExportar(env.DB);
+      return err('Ruta no encontrada.', 404);
+    }
+    if (ruta === 'publico' && request.method === 'GET') return publico(env.DB);
+    if (ruta === 'seguimiento' && request.method === 'GET') return seguimiento(env.DB, url);
+    if (ruta === 'reporte' && request.method === 'POST') return nuevoReporte(env.DB, request);
+    if (ruta === 'precio' && request.method === 'POST') return nuevoPrecio(env.DB, request);
+    if (ruta === 'opinion' && request.method === 'POST') return nuevaOpinion(env.DB, request);
+    return err('Ruta no encontrada.', 404);
+  } catch (e) {
+    if (e instanceof SyntaxError || /Formato|largo/.test(e.message)) return err(e.message === 'Mensaje demasiado largo' ? e.message : 'Formato no válido.');
+    console.log('nexos-api', e && e.stack || e);
+    return err('Error interno. Intenta de nuevo en unos minutos.', 500);
+  }
+}

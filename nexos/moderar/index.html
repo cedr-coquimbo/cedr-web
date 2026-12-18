@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moderación NEXOS · CEDR</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/assets/favicon.png">
+<style>
+:root{--nx:#102b3e;--nx2:#087e79;--bg:#f2f5f5;--line:#d3e0e0;--ink:#183438;--soft:#5c7276;--vino:#48142b;--terra:#a7462f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+header{background:var(--nx);color:#fff;padding:16px 4%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font-size:20px;letter-spacing:1px}header small{color:#b9d6d6;display:block}
+header a,header button{color:#fff}
+main{max-width:1100px;margin:auto;padding:20px 4% 60px}
+button,input,select,textarea{font:inherit;border:1px solid #c3d3d4;border-radius:8px;padding:9px 12px;background:#fff;color:var(--ink)}
+button{cursor:pointer}
+button.pri{background:var(--nx2);border-color:var(--nx2);color:#fff;font-weight:600}
+button.no{background:#fff;border-color:#e0b3ab;color:#922c24}
+button.lk{background:none;border:0;text-decoration:underline;padding:4px}
+textarea{width:100%;min-height:90px}
+input,select{max-width:100%}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.tabs button[aria-selected=true]{background:var(--nx);border-color:var(--nx);color:#fff}
+.tabs .n{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:999px;background:#e3eded;color:var(--nx);font-size:12px;font-weight:700;text-align:center}
+.tabs button[aria-selected=true] .n{background:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+.meta{font-size:13px;color:var(--soft);margin-bottom:6px}
+.meta b{color:var(--nx2)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:13px;margin:8px 0 4px}
+label input,label select{width:100%;font-weight:400}
+.empty{color:var(--soft);padding:20px 0}
+.msg{padding:10px 12px;border-radius:8px;margin:0 0 14px}
+.ok{background:#e5f1ef;color:#0b5d59}.bad{background:#ffe6e3;color:#922c24}
+.login{max-width:420px;margin:60px auto}
+.warn{background:#fff4d9;color:#72541b;font-size:13px;padding:8px 10px;border-radius:8px;margin-top:8px}
+.help{font-size:13px;color:var(--soft)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#e5f1ef;color:#0b5d59}
+.tag.alto{background:#ffe6e3;color:#922c24}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div><b>● NEXOS · Moderación</b><small>Centro de Estudios para el Desarrollo Regional</small></div>
+  <div class="row" style="margin:0"><a href="/nexos/piloto/" target="_blank" rel="noopener">Ver piloto</a><button class="lk" id="salir" hidden>Cerrar sesión</button></div>
+</header>
+<main>
+  <section id="v-login" class="login card">
+    <h1 style="margin-top:0;font-size:22px">Entrar al panel</h1>
+    <p class="help">Escribe la clave de moderación que se configuró en Cloudflare. Se guarda solo mientras esta pestaña esté abierta.</p>
+    <form id="f-login">
+      <label for="clave">Clave de moderación</label>
+      <input id="clave" type="password" autocomplete="current-password" required minlength="16" style="width:100%">
+      <div class="row"><button class="pri">Entrar</button></div>
+      <p id="login-msg" role="status"></p>
+    </form>
+  </section>
+
+  <section id="v-panel" hidden>
+    <div id="msg" role="status"></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-t="reportes">Reportes por revisar<span class="n" id="n-reportes">0</span></button>
+      <button role="tab" data-t="precios">Precios<span class="n" id="n-precios">0</span></button>
+      <button role="tab" data-t="opiniones">Comentarios<span class="n" id="n-opiniones">0</span></button>
+      <button role="tab" data-t="publicados">Publicados y seguimiento</button>
+      <button role="tab" data-t="avisos">Avisos de servicios</button>
+      <button role="tab" data-t="datos">Datos</button>
+    </div>
+
+    <div id="t-reportes" class="tab"></div>
+    <div id="t-precios" class="tab" hidden></div>
+    <div id="t-opiniones" class="tab" hidden></div>
+    <div id="t-publicados" class="tab" hidden></div>
+    <div id="t-avisos" class="tab" hidden>
+      <form id="f-aviso" class="card">
+        <h2 style="margin-top:0;font-size:18px">Registrar aviso</h2>
+        <p class="help">Solo información contrastada con la fuente oficial. Se publica de inmediato en el piloto.</p>
+        <div class="grid">
+          <label>Servicio<select name="tipo"><option>Electricidad</option><option>Agua potable</option><option>Meteorología</option><option>Emergencias</option><option>Transporte</option><option>Salud</option><option>Telecomunicaciones</option></select></label>
+          <label>Sector<select name="sector"></select></label>
+          <label>Tipo<select name="clase"><option>Interrupción imprevista</option><option>Corte programado</option><option>Emergencia</option><option>Alerta</option><option>Aviso preventivo</option><option>Información</option></select></label>
+          <label>Inicio (hora de Chile)<input name="inicio" type="datetime-local" required></label>
+          <label>Reposición estimada<input name="fin" type="datetime-local"></label>
+          <label>Institución emisora<input name="emisor" required maxlength="100"></label>
+          <label>Canal<select name="canal"><option>Sitio web</option><option>Facebook</option><option>Instagram</option><option>X / Twitter</option><option>WhatsApp oficial</option><option>Otro canal oficial</option></select></label>
+        </div>
+        <label>Detalle / calles afectadas<input name="detalle" required maxlength="300" style="width:100%"></label>
+        <label>Enlace a la publicación original (https)<input name="fuente" type="url" required style="width:100%"></label>
+        <div class="row"><button class="pri">Publicar aviso</button></div>
+      </form>
+      <div id="avisos"></div>
+    </div>
+    <div id="t-datos" class="tab" hidden>
+      <div class="card">
+        <h2 style="margin-top:0;font-size:18px">Respaldo</h2>
+        <p class="help">Descarga todos los reportes, precios y opiniones (incluidos los pendientes y rechazados) en un archivo JSON. Guárdalo en un lugar seguro: puede contener información sensible.</p>
+        <button class="pri" id="exportar">Descargar respaldo</button>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0;font-size:18px">Reglas de publicación</h2>
+        <ul class="help">
+          <li>Publica hechos del espacio público. Quita nombres, apodos, patentes, teléfonos, direcciones particulares y cualquier dato que identifique a una persona.</li>
+          <li>Rechaza acusaciones contra personas, insultos, discriminación, propaganda, spam y contenido que no tenga relación con el barrio.</li>
+          <li>Si hay una emergencia o un delito en curso, no lo publiques: no es un canal de emergencias.</li>
+          <li>Ante la duda, edita para dejar solo el problema y su ubicación aproximada.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(()=>{
+const API='/nexos-api/mod';
+const SECTORES=['Las Compañías','Centro','La Pampa','La Antena','La Florida','Avenida del Mar','Cerro Grande','Caleta San Pedro','Algarrobito','Altovalsol'];
+const ESTADOS=['Recibido','Clasificado','Verificado','Orientado','Con respuesta','Resuelto'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fecha=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('es-CL',{timeZone:'America/Santiago',dateStyle:'short',timeStyle:'short'})};
+let clave='';try{clave=sessionStorage.getItem('nexos-mod')||''}catch{}
+let datos=null,tab='reportes';
+
+async function api(ruta,opts={}){
+  const r=await fetch(API+ruta,Object.assign({cache:'no-store'},opts,{headers:Object.assign({'authorization':'Bearer '+clave},opts.body?{'content-type':'application/json'}:{})}));
+  const j=await r.json().catch(()=>({ok:false,error:'Respuesta inesperada del servidor.'}));
+  if(r.status===401){salir();$('login-msg').textContent=j.error||'Clave incorrecta.';throw Error('auth')}
+  if(!j.ok)throw Error(j.error||'Error');
+  return j;
+}
+const post=(ruta,body)=>api(ruta,{method:'POST',body:JSON.stringify(body)});
+function msg(t,ok=true){const m=$('msg');m.className='msg '+(ok?'ok':'bad');m.textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>{m.className='';m.textContent=''},5000)}
+
+function salir(){clave='';try{sessionStorage.removeItem('nexos-mod')}catch{}$('v-panel').hidden=true;$('v-login').hidden=false;$('salir').hidden=true}
+$('salir').onclick=salir;
+$('f-login').onsubmit=async e=>{e.preventDefault();clave=$('clave').value;$('clave').value='';$('login-msg').textContent='Verificando…';
+  try{await cargar();try{sessionStorage.setItem('nexos-mod',clave)}catch{}$('login-msg').textContent='';$('v-login').hidden=true;$('v-panel').hidden=false;$('salir').hidden=false}
+  catch(err){if(err.message!=='auth')$('login-msg').textContent=err.message}};
+
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;mostrar()});
+function mostrar(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!=='t-'+tab)}
+
+async function cargar(){datos=await api('/listado');pintar()}
+
+function pintar(){
+  const d=datos;
+  $('n-reportes').textContent=d.reportes.length;$('n-precios').textContent=d.precios.length;$('n-opiniones').textContent=d.opiniones.length;
+  $('t-reportes').innerHTML=d.reportes.length?d.reportes.map(r=>`<div class="card" data-id="${esc(r.id)}">
+    <div class="meta"><b>${esc(r.id)}</b> · ${esc(fecha(r.creado))} · ${esc(r.cat)} · ${esc(r.sector)} · <span class="tag ${r.impacto==='Alto'?'alto':''}">Impacto ${esc(r.impacto)}</span>${r.lat!=null?` · <a href="https://www.openstreetmap.org/?mlat=${encodeURIComponent(r.lat)}&mlon=${encodeURIComponent(r.lng)}#map=17/${encodeURIComponent(r.lat)}/${encodeURIComponent(r.lng)}" target="_blank" rel="noopener noreferrer">ver punto</a>`:''}</div>
+    <label>Descripción (edítala antes de aprobar si tiene datos personales)<textarea data-f="descripcion" maxlength="1000">${esc(r.descripcion)}</textarea></label>
+    <label>Referencia de ubicación<input data-f="referencia" maxlength="160" value="${esc(r.referencia||'')}" style="width:100%"></label>
+    <div class="row"><button class="pri" data-a="aprobar">Aprobar y publicar</button><button class="no" data-a="rechazar">Rechazar</button><button class="lk" data-a="borrar">Eliminar</button></div></div>`).join(''):'<p class="empty">No hay reportes por revisar. 🎉</p>';
+  $('t-precios').innerHTML=d.precios.length?d.precios.map(p=>`<div class="card" data-id="${esc(p.id)}"><div class="meta"><b>${esc(p.producto)}</b> · ${esc(p.sector)} · observado el ${esc(p.fecha)} · enviado ${esc(fecha(p.creado))}</div>
+    <div style="font-size:18px"><b>$${esc(Number(p.monto).toLocaleString('es-CL'))}</b> en ${esc(p.comercio)}</div>
+    <div class="row"><button class="pri" data-a="aprobar">Aprobar</button><button class="no" data-a="rechazar">Rechazar</button></div></div>`).join(''):'<p class="empty">No hay precios por revisar.</p>';
+  $('t-opiniones').innerHTML=(d.opiniones.length?'<p class="help">El voto ya se contó. Aquí decides qué hacer con el comentario: guardarlo para el análisis del CEDR o descartarlo. Los comentarios no se publican.</p>':'')+(d.opiniones.length?d.opiniones.map(o=>`<div class="card" data-id="${esc(o.id)}"><div class="meta"><b>${esc(o.cat)}</b> · ${esc(fecha(o.creado))}</div><p style="margin:0">${esc(o.comentario)}</p>
+    <div class="row"><button class="pri" data-a="aprobar">Guardar</button><button class="no" data-a="rechazar">Descartar comentario</button></div></div>`).join(''):'<p class="empty">No hay comentarios por revisar.</p>');
+  $('t-publicados').innerHTML=d.publicados.length?'<p class="help">Actualiza el estado a medida que el caso avanza. La nota es interna y no se publica.</p>'+d.publicados.map(r=>`<div class="card" data-id="${esc(r.id)}"><div class="meta"><b>${esc(r.id)}</b> · ${esc(fecha(r.creado))} · ${esc(r.cat)} · ${esc(r.sector)}</div><p style="margin:0 0 6px">${esc(r.descripcion)}</p>
+    <div class="grid"><label>Estado<select data-f="estado">${ESTADOS.map(s=>`<option ${s===r.estado?'selected':''}>${s}</option>`).join('')}</select></label><label>Nota interna<input data-f="nota" maxlength="300" value="${esc(r.nota||'')}"></label></div>
+    <div class="row"><button class="pri" data-a="estado">Guardar estado</button><button class="no" data-a="despublicar">Despublicar</button></div></div>`).join(''):'<p class="empty">Aún no hay reportes publicados.</p>';
+  $('avisos').innerHTML=d.avisos.length?d.avisos.map(a=>`<div class="card" data-aviso="${esc(a.id)}"><div class="meta"><b>${esc(a.tipo)} · ${esc(a.clase)}</b> · ${esc(a.sector)} · ${a.cerrado?'Cerrado':'Activo'}</div><p style="margin:0">${esc(a.detalle)}</p><div class="meta">Inicio ${esc(a.inicio.replace('T',' '))}${a.fin?' · reposición estimada '+esc(a.fin.replace('T',' ')):''} · ${esc(a.emisor)} · <a href="${esc(a.fuente)}" target="_blank" rel="noopener noreferrer">fuente</a></div>${a.cerrado?'':'<div class="row"><button class="pri" data-cerrar>Confirmar normalización</button></div>'}</div>`).join(''):'<p class="empty">No hay avisos registrados.</p>';
+}
+
+const TABLA={'t-reportes':'reportes','t-precios':'precios','t-opiniones':'opiniones','t-publicados':'reportes'};
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');
+  if(b){const card=b.closest('[data-id]'),tabla=TABLA[b.closest('.tab').id],a=b.dataset.a,id=card.dataset.id;
+    if(a==='borrar'&&!confirm('¿Eliminar este reporte de forma definitiva?'))return;
+    if(a==='despublicar'&&!confirm('¿Quitar este reporte del piloto?'))return;
+    const body={tabla,id,accion:a};card.querySelectorAll('[data-f]').forEach(f=>body[f.dataset.f]=f.value);
+    b.disabled=true;
+    try{await post('/accion',body);msg({aprobar:'Publicado.',rechazar:'Rechazado.',borrar:'Eliminado.',estado:'Estado actualizado.',despublicar:'Despublicado.'}[a]||'Listo.');await cargar()}catch(err){if(err.message!=='auth')msg(err.message,false);b.disabled=false}
+    return}
+  const c=e.target.closest('button[data-cerrar]');
+  if(c){const id=c.closest('[data-aviso]').dataset.aviso;if(!confirm('¿Confirmaste con la fuente que el servicio se normalizó?'))return;
+    try{await post('/aviso',{cerrar:id});msg('Aviso cerrado.');await cargar()}catch(err){if(err.message!=='auth')msg(err.message,false)}}
+});
+const fa=$('f-aviso');fa.sector.innerHTML=SECTORES.map(s=>`<option>${s}</option>`).join('');
+fa.onsubmit=async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(fa));
+  try{await post('/aviso',body);fa.reset();msg('Aviso publicado.');await cargar()}catch(err){if(err.message!=='auth')msg(err.message,false)}};
+$('exportar').onclick=async()=>{try{const j=await api('/exportar');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(j,null,2)],{type:'application/json'}));a.download='nexos-respaldo-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(err){if(err.message!=='auth')msg(err.message,false)}};
+
+mostrar();
+if(clave){cargar().then(()=>{$('v-login').hidden=true;$('v-panel').hidden=false;$('salir').hidden=false}).catch(()=>{})}
+})();
+</script>
+</body>
+</html>
