@@ -318,12 +318,40 @@ async function odepa() {
   };
 }
 
+
+// Cortes de luz: datos públicos de la plataforma "Interrupciones en línea" de la SEC.
+const SEC = 'https://apps.sec.cl/INTONLINEv1/ClientesAfectados/';
+async function secPost(ruta, cuerpo) {
+  const r = await fetch(SEC + ruta, { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8', 'accept': 'application/json' }, body: JSON.stringify(cuerpo || {}) });
+  if (!r.ok) throw new Error('SEC ' + r.status);
+  return r.json();
+}
+const COMUNA_FIX = { 'Punitagui': 'Punitaqui', 'Rio Hurtado': 'Río Hurtado', 'Vicuna': 'Vicuña', 'Canela': 'Canela', 'Combarbala': 'Combarbalá', 'Paiguano': 'Paihuano' };
+async function cortesLuz() {
+  const serie = await secPost('Get');
+  if (!Array.isArray(serie) || !serie.length) throw new Error('SEC sin serie');
+  const u = serie[serie.length - 1];
+  const hace = (h) => serie[serie.length - 1 - h];
+  const por = async (x) => x ? (await secPost('GetPorFecha', { anho: x.anho, mes: x.mes, dia: x.dia, hora: x.hora })).filter(c => c.NOMBRE_REGION === 'Coquimbo') : [];
+  const [ahoraR, antesR] = await Promise.all([por(u), por(hace(3))]);
+  const tot = a => a.reduce((s, c) => s + (+c.CLIENTES_AFECTADOS || 0), 0);
+  const pad = n => String(n).padStart(2, '0');
+  return {
+    ok: true, fuente: 'Superintendencia de Electricidad y Combustibles (SEC) · Interrupciones en línea', enlace: 'https://www.sec.cl/interrupciones-en-linea/', actualizado: ahora(),
+    hora: `${u.anho}-${pad(u.mes)}-${pad(u.dia)}T${pad(u.hora)}:00`,
+    region: tot(ahoraR), regionHace3h: hace(3) ? tot(antesR) : null, nacional: u.clientes_afectados,
+    comunas: ahoraR.map(c => ({ comuna: COMUNA_FIX[c.NOMBRE_COMUNA] || c.NOMBRE_COMUNA, clientes: +c.CLIENTES_AFECTADOS || 0 })).sort((a, b) => b.clientes - a.clientes),
+    serieNacional: serie.slice(-48).map(x => ({ h: `${x.anho}-${pad(x.mes)}-${pad(x.dia)}T${pad(x.hora)}:00`, n: x.clientes_afectados }))
+  };
+}
+
 export async function onRequest(context) {
   const { request, env, params } = context;
   const ruta = (params.path || []).join('/');
   const url = new URL(request.url);
-  if (request.method === 'GET' && (ruta === 'sismos' || ruta === 'odepa')) {
+  if (request.method === 'GET' && (ruta === 'sismos' || ruta === 'odepa' || ruta === 'cortes')) {
     try {
+      if (ruta === 'cortes') return await conCache(context, 'cortes-v1-' + Math.floor(Date.now() / 6e5), 600, cortesLuz);
       return ruta === 'sismos' ? await conCache(context, 'sismos-v1', 600, sismos) : await conCache(context, 'odepa-v1', 21600, odepa);
     } catch (e) {
       console.log('nexos-api datos', e && e.message);
