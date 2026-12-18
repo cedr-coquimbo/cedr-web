@@ -283,6 +283,36 @@ async function sismos() {
   };
 }
 
+
+// Focos de calor por satélite (NASA FIRMS, archivos abiertos sin clave). Se filtran a la Región de Coquimbo.
+const FIRMS = 'https://firms.modaps.eosdis.nasa.gov/data/active_fire/';
+const FIRMS_ARCH = [['NOAA-20', 'noaa-20-viirs-c2/csv/J1_VIIRS_C2_South_America_7d.csv'], ['NOAA-21', 'noaa-21-viirs-c2/csv/J2_VIIRS_C2_South_America_7d.csv'], ['Suomi NPP', 'suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_South_America_7d.csv']];
+function filtrarFIRMS(txt, sat, out) {
+  let i = txt.indexOf('\n') + 1;
+  while (i > 0 && i < txt.length) {
+    const j = txt.indexOf('\n', i); const fin = j < 0 ? txt.length : j;
+    // filtro rápido por latitud: solo líneas que empiezan con -28.9 a -32.4
+    if (txt.charCodeAt(i) === 45 && (txt.charCodeAt(i + 1) === 50 || txt.charCodeAt(i + 1) === 51) && txt.charCodeAt(i + 3) === 46) {
+      const c = txt.slice(i, fin).split(',');
+      const lat = +c[0], lng = +c[1];
+      if (lat > -32.4 && lat < -28.9 && lng > -72.6 && lng < -69.7) {
+        const h = c[6].padStart(4, '0');
+        out.push({ lat, lng, hora: `${c[5]}T${h.slice(0, 2)}:${h.slice(2)}:00Z`, sat, conf: c[8], frp: +c[11], dia: c[12] === 'D' });
+      }
+    }
+    i = j < 0 ? -1 : j + 1;
+  }
+}
+async function focos() {
+  const out = []; let ok = 0;
+  for (const [sat, ruta] of FIRMS_ARCH) {
+    try { const r = await fetch(FIRMS + ruta, { cf: { cacheTtl: 1800 } }); if (!r.ok) continue; filtrarFIRMS(await r.text(), sat, out); ok++; } catch (e) { console.log('firms', sat, e && e.message); }
+  }
+  if (!ok) throw new Error('FIRMS sin respuesta');
+  out.sort((a, b) => b.hora.localeCompare(a.hora));
+  return { ok: true, fuente: 'NASA FIRMS (VIIRS 375 m)', actualizado: ahora(), focos: out.slice(0, 300) };
+}
+
 const ODEPA = 'https://datos.odepa.gob.cl/api/3/action/';
 async function odepaJSON(accion, params) {
   const u = new URL(ODEPA + accion);
@@ -323,8 +353,9 @@ export async function onRequest(context) {
   const { request, env, params } = context;
   const ruta = (params.path || []).join('/');
   const url = new URL(request.url);
-  if (request.method === 'GET' && (ruta === 'sismos' || ruta === 'odepa')) {
+  if (request.method === 'GET' && (ruta === 'sismos' || ruta === 'odepa' || ruta === 'focos')) {
     try {
+      if (ruta === 'focos') return await conCache(context, 'focos-v1', 3600, focos);
       return ruta === 'sismos' ? await conCache(context, 'sismos-v1', 600, sismos) : await conCache(context, 'odepa-v1', 21600, odepa);
     } catch (e) {
       console.log('nexos-api datos', e && e.message);
