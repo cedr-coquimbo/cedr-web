@@ -1,0 +1,61 @@
+{
+ "fuente": "Boleta de compra aportada al CEDR. Farmacia Farmavid, Av. Francisco de Aguirre 02, La Serena. Los descuentos eran del día (lunes).",
+ "items": [
+  {
+   "producto": "Celecoxib 200 mg × 30 cápsulas (Alembic, bioequivalente)",
+   "monto": 11690,
+   "oferta": 8180,
+   "farmacia": "Farmavid (Av. Francisco de Aguirre 02)",
+   "sector": "Centro",
+   "fecha": "2026-12-21"
+  },
+  {
+   "producto": "Gesidol (paracetamol) 1 g × 20 comprimidos, bioequivalente",
+   "monto": 8990,
+   "oferta": 7640,
+   "farmacia": "Farmavid (Av. Francisco de Aguirre 02)",
+   "sector": "Centro",
+   "fecha": "2026-12-21"
+  },
+  {
+   "producto": "Aero-Gastrol × 20 cápsulas",
+   "monto": 12990,
+   "oferta": 11040,
+   "farmacia": "Farmavid (Av. Francisco de Aguirre 02)",
+   "sector": "Centro",
+   "fecha": "2026-12-21"
+  },
+  {
+   "producto": "Escitalopram 20 mg × 30 comprimidos (Genfar)",
+   "monto": 10990,
+   "oferta": 7690,
+   "farmacia": "Farmavid (Av. Francisco de Aguirre 02)",
+   "sector": "Centro",
+   "fecha": "2026-12-21"
+  },
+  {
+   "producto": "Compresa frío-calor 13 × 23 cm",
+   "monto": 5990,
+   "oferta": null,
+   "farmacia": "Farmavid (Av. Francisco de Aguirre 02)",
+   "sector": "Centro",
+   "fecha": "2026-12-21"
+  },
+  {
+   "producto": "Vichy Men desodorante roll-on 50 g",
+   "monto": 19990,
+   "oferta": null,
+   "farmacia": "Farmavid (Av. Francisco de Aguirre 02)",
+   "sector": "Centro",
+   "fecha": "2026-12-21"
+  },
+  {
+   "producto": "Vichy desodorante roll-on 48 h 50 ml",
+   "monto": 18990,
+   "oferta": null,
+   "farmacia": "Farmavid (Av. Francisco de Aguirre 02)",
+   "sector": "Centro",
+   "fecha": "2026-12-21"
+  }
+ ]
+}

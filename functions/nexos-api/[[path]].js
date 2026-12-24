@@ -22,7 +22,9 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS avisos(id TEXT PRIMARY KEY, tipo TEXT NOT NULL, sector TEXT NOT NULL, clase TEXT NOT NULL, detalle TEXT NOT NULL, inicio TEXT NOT NULL, fin TEXT, emisor TEXT NOT NULL, canal TEXT, fuente TEXT NOT NULL, cerrado INTEGER NOT NULL DEFAULT 0, creado TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS rep_mod ON reportes(moderacion, creado)`,
   `CREATE INDEX IF NOT EXISTS pre_mod ON precios(moderacion, creado)`,
-  `CREATE INDEX IF NOT EXISTS opi_mod ON opiniones(moderacion, creado)`
+  `CREATE INDEX IF NOT EXISTS opi_mod ON opiniones(moderacion, creado)`,
+  `CREATE TABLE IF NOT EXISTS medicamentos(id TEXT PRIMARY KEY, producto TEXT NOT NULL, monto INTEGER NOT NULL, oferta INTEGER, farmacia TEXT NOT NULL, sector TEXT NOT NULL, fecha TEXT NOT NULL, moderacion TEXT NOT NULL DEFAULT 'pendiente', creado TEXT NOT NULL, revisado TEXT, ip_hash TEXT)`,
+  `CREATE INDEX IF NOT EXISTS med_mod ON medicamentos(moderacion, creado)`
 ];
 let listo = false;
 async function esquema(db) {
@@ -64,11 +66,11 @@ async function controlEnvio(db, request) {
   const limite = new Date(Date.now() - 864e5).toISOString();
   const hora = new Date(Date.now() - 36e5).toISOString();
   const rechazo = new Date(Date.now() - 90 * 864e5).toISOString();
-  await db.batch(['reportes', 'precios', 'opiniones'].flatMap(t => [
+  await db.batch(['reportes', 'precios', 'opiniones', 'medicamentos'].flatMap(t => [
     db.prepare(`UPDATE ${t} SET ip_hash=NULL WHERE ip_hash IS NOT NULL AND creado < ?`).bind(limite),
     db.prepare(`DELETE FROM ${t} WHERE moderacion='rechazado' AND revisado < ?`).bind(rechazo) // rechazados: se borran a los 90 días
   ]));
-  const r = await db.prepare(`SELECT (SELECT COUNT(*) FROM reportes WHERE ip_hash=?1 AND creado>?2)+(SELECT COUNT(*) FROM precios WHERE ip_hash=?1 AND creado>?2)+(SELECT COUNT(*) FROM opiniones WHERE ip_hash=?1 AND creado>?2) AS n`).bind(h, hora).first();
+  const r = await db.prepare(`SELECT (SELECT COUNT(*) FROM reportes WHERE ip_hash=?1 AND creado>?2)+(SELECT COUNT(*) FROM precios WHERE ip_hash=?1 AND creado>?2)+(SELECT COUNT(*) FROM opiniones WHERE ip_hash=?1 AND creado>?2)+(SELECT COUNT(*) FROM medicamentos WHERE ip_hash=?1 AND creado>?2) AS n`).bind(h, hora).first();
   return { h, excedido: (r?.n || 0) >= LIMITE_HORA };
 }
 
@@ -102,13 +104,14 @@ async function autorizado(request, env) {
 
 // ---------- rutas públicas ----------
 async function publico(db) {
-  const [rep, pre, votos, av] = await db.batch([
+  const [rep, pre, votos, av, med] = await db.batch([
     db.prepare(`SELECT id, cat, sector, descripcion, referencia, impacto, lat, lng, estado, creado FROM reportes WHERE moderacion='aprobado' ORDER BY creado DESC LIMIT 500`),
     db.prepare(`SELECT producto, monto, comercio, sector, fecha FROM precios WHERE moderacion='aprobado' ORDER BY fecha DESC LIMIT 500`),
     db.prepare(`SELECT cat, COUNT(*) AS n FROM opiniones WHERE moderacion<>'rechazado' GROUP BY cat`),
-    db.prepare(`SELECT id, tipo, sector, clase, detalle, inicio, fin, emisor, canal, fuente FROM avisos WHERE cerrado=0 ORDER BY inicio DESC LIMIT 50`)
+    db.prepare(`SELECT id, tipo, sector, clase, detalle, inicio, fin, emisor, canal, fuente FROM avisos WHERE cerrado=0 ORDER BY inicio DESC LIMIT 50`),
+    db.prepare(`SELECT producto, monto, oferta, farmacia, sector, fecha FROM medicamentos WHERE moderacion='aprobado' ORDER BY fecha DESC LIMIT 500`)
   ]);
-  return json({ ok: true, generado: ahora(), reportes: rep.results, precios: pre.results, votos: votos.results, avisos: av.results }, 200);
+  return json({ ok: true, generado: ahora(), reportes: rep.results, precios: pre.results, votos: votos.results, avisos: av.results, medicamentos: med.results }, 200);
 }
 
 async function seguimiento(db, url) {
@@ -157,6 +160,27 @@ async function nuevoPrecio(db, request) {
   return json({ ok: true });
 }
 
+async function nuevoMedicamento(db, request) {
+  const b = await leerCuerpo(request);
+  if (antiSpam(b)) return json({ ok: true });
+  if (!b.consentimiento) return err('Debes aceptar la política de privacidad.');
+  const producto = txt(b.producto, 100), farmacia = txt(b.farmacia, 100), sector = de(b.sector, SECTORES), fecha = txt(b.fecha, 10);
+  const monto = Math.round(Number(b.monto)), oferta = b.oferta === '' || b.oferta == null ? null : Math.round(Number(b.oferta));
+  if (producto.length < 3) return err('Indica el medicamento o producto (nombre, dosis y cantidad).');
+  if (farmacia.length < 2) return err('Indica la farmacia.');
+  const dp = datoPersonal(producto + ' ' + farmacia);
+  if (dp) return err('Tu aporte parece incluir ' + dp + '. Quítalo y vuelve a enviar.');
+  if (!sector) return err('Revisa el sector.');
+  if (!(monto > 0 && monto < 2000000)) return err('Revisa el precio.');
+  if (oferta !== null && !(oferta > 0 && oferta < monto)) return err('El precio con descuento debe ser menor que el precio normal.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha > ahora().slice(0, 10)) return err('Revisa la fecha.');
+  const { h, excedido } = await controlEnvio(db, request);
+  if (excedido) return err('Recibimos muchos envíos desde tu conexión. Intenta en una hora.', 429);
+  await db.prepare(`INSERT INTO medicamentos(id,producto,monto,oferta,farmacia,sector,fecha,creado,ip_hash) VALUES(?,?,?,?,?,?,?,?,?)`)
+    .bind(codigo('MD'), producto, monto, oferta, farmacia, sector, fecha, ahora(), h).run();
+  return json({ ok: true });
+}
+
 async function nuevaOpinion(db, request) {
   const b = await leerCuerpo(request);
   if (antiSpam(b)) return json({ ok: true });
@@ -173,17 +197,18 @@ async function nuevaOpinion(db, request) {
 }
 
 // ---------- moderación ----------
-const TABLAS = { reportes: 'reportes', precios: 'precios', opiniones: 'opiniones' };
+const TABLAS = { reportes: 'reportes', precios: 'precios', opiniones: 'opiniones', medicamentos: 'medicamentos' };
 
 async function modListado(db) {
-  const [rp, pp, op, ra, av] = await db.batch([
+  const [rp, pp, op, ra, av, md] = await db.batch([
     db.prepare(`SELECT id,cat,sector,descripcion,referencia,impacto,lat,lng,estado,moderacion,creado FROM reportes WHERE moderacion='pendiente' ORDER BY creado`),
     db.prepare(`SELECT id,producto,monto,comercio,sector,fecha,creado FROM precios WHERE moderacion='pendiente' ORDER BY creado`),
     db.prepare(`SELECT id,cat,comentario,creado FROM opiniones WHERE moderacion='pendiente' ORDER BY creado`),
     db.prepare(`SELECT id,cat,sector,descripcion,referencia,impacto,estado,nota,creado,revisado FROM reportes WHERE moderacion='aprobado' ORDER BY creado DESC LIMIT 300`),
-    db.prepare(`SELECT * FROM avisos ORDER BY cerrado, inicio DESC LIMIT 100`)
+    db.prepare(`SELECT * FROM avisos ORDER BY cerrado, inicio DESC LIMIT 100`),
+    db.prepare(`SELECT id,producto,monto,oferta,farmacia,sector,fecha,creado FROM medicamentos WHERE moderacion='pendiente' ORDER BY creado`)
   ]);
-  return json({ ok: true, reportes: rp.results, precios: pp.results, opiniones: op.results, publicados: ra.results, avisos: av.results });
+  return json({ ok: true, reportes: rp.results, precios: pp.results, opiniones: op.results, publicados: ra.results, avisos: av.results, medicamentos: md.results });
 }
 
 async function modAccion(db, request) {
@@ -245,12 +270,13 @@ async function modAviso(db, request) {
 }
 
 async function modExportar(db) {
-  const [r, p, o] = await db.batch([
+  const [r, p, o, m] = await db.batch([
     db.prepare(`SELECT id,cat,sector,descripcion,referencia,impacto,lat,lng,estado,moderacion,nota,creado,revisado FROM reportes ORDER BY creado`),
     db.prepare(`SELECT id,producto,monto,comercio,sector,fecha,moderacion,creado FROM precios ORDER BY creado`),
-    db.prepare(`SELECT id,cat,comentario,moderacion,creado FROM opiniones ORDER BY creado`)
+    db.prepare(`SELECT id,cat,comentario,moderacion,creado FROM opiniones ORDER BY creado`),
+    db.prepare(`SELECT id,producto,monto,oferta,farmacia,sector,fecha,moderacion,creado FROM medicamentos ORDER BY creado`)
   ]);
-  return json({ ok: true, exportado: ahora(), reportes: r.results, precios: p.results, opiniones: o.results });
+  return json({ ok: true, exportado: ahora(), reportes: r.results, precios: p.results, opiniones: o.results, medicamentos: m.results });
 }
 
 
@@ -383,6 +409,7 @@ export async function onRequest(context) {
     if (ruta === 'seguimiento' && request.method === 'GET') return seguimiento(env.DB, url);
     if (ruta === 'reporte' && request.method === 'POST') return nuevoReporte(env.DB, request);
     if (ruta === 'precio' && request.method === 'POST') return nuevoPrecio(env.DB, request);
+    if (ruta === 'medicamento' && request.method === 'POST') return nuevoMedicamento(env.DB, request);
     if (ruta === 'opinion' && request.method === 'POST') return nuevaOpinion(env.DB, request);
     return err('Ruta no encontrada.', 404);
   } catch (e) {
