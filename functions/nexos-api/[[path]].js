@@ -376,13 +376,45 @@ async function odepa() {
 }
 
 
+// ---- Empleo: Encuesta Nacional de Empleo y ESI del INE, vía su API SDMX abierta ----
+async function empleo() {
+  const B = 'https://sdmx.ine.gob.cl/rest/data/CL01,';
+  const Q = {
+    tdes: 'DF_TDES_SEXO,1.0/M.TDES.04+_T.AS+F+M?lastNObservations=13',
+    conur: 'DF_TDES_CONUR,1.0/_T.M.TDES.SC?lastNObservations=13',
+    tocu: 'DF_TOCU_SEXO,1.0/M.TOCU.04+_T.AS+F+M?lastNObservations=13',
+    toi: 'DF_TOI_SEXO,1.0/M.TOI.04+_T.AS+F+M?lastNObservations=13',
+    ocu: 'DF_OCU_SEXO,1.0/M.OCU.04.AS+F+M?lastNObservations=13',
+    prov: 'DF_TDES_PROVINCIAS,1.0/M.TDES.041+042+043?lastNObservations=13',
+    ingreso: 'DF_YMEDIANOOCU_SEXO,1.0/A.YMEDIANOOCU.04+_T.AS+F+M?lastNObservations=2'
+  };
+  const out = { fuente: 'Instituto Nacional de Estadísticas (INE), Encuesta Nacional de Empleo y Encuesta Suplementaria de Ingresos', actualizado: new Date().toISOString() };
+  await Promise.all(Object.entries(Q).map(async ([k, q]) => {
+    const r = await fetch(B + q + '&detail=dataonly', { headers: { accept: 'application/vnd.sdmx.data+csv;version=1.0.0', 'user-agent': 'NEXOS-CEDR/1.0 (+https://cedr.cl/nexos/)' }, cf: { cacheTtl: 3600 } });
+    if (!r.ok) throw new Error('INE ' + k + ' ' + r.status);
+    const filas = (await r.text()).trim().split(/\r?\n/).map(l => l.split(','));
+    const h = filas.shift(), iT = h.indexOf('TIME_PERIOD'), iV = h.indexOf('OBS_VALUE');
+    const dims = h.slice(1, iT).map((d, i) => [d, i + 1]).filter(([d]) => d !== 'FREQ' && d !== 'INDICADOR');
+    const series = {};
+    for (const f of filas) {
+      const v = parseFloat(f[iV]); if (!isFinite(v)) continue;
+      const key = dims.map(([, i]) => f[i]).join('.');
+      (series[key] = series[key] || []).push([f[iT].slice(0, 7), Math.round(v * 100) / 100]);
+    }
+    for (const s of Object.values(series)) s.sort((a, b) => a[0] < b[0] ? -1 : 1);
+    out[k] = series;
+  }));
+  return out;
+}
+
 export async function onRequest(context) {
   const { request, env, params } = context;
   const ruta = (params.path || []).join('/');
   const url = new URL(request.url);
-  if (request.method === 'GET' && (ruta === 'sismos' || ruta === 'odepa' || ruta === 'focos')) {
+  if (request.method === 'GET' && (ruta === 'sismos' || ruta === 'odepa' || ruta === 'focos' || ruta === 'empleo')) {
     try {
       if (ruta === 'focos') return await conCache(context, 'focos-v1', 3600, focos);
+      if (ruta === 'empleo') return await conCache(context, 'empleo-v1', 21600, empleo);
       return ruta === 'sismos' ? await conCache(context, 'sismos-v1', 600, sismos) : await conCache(context, 'odepa-v1', 21600, odepa);
     } catch (e) {
       console.log('nexos-api datos', e && e.message);
